@@ -2,11 +2,40 @@
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const plural = (n, f) => { const a = n % 100, b = n % 10; return a >= 11 && a <= 14 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2]; };
-  // язык страницы: английская версия лежит в /en/
-  const EN = document.documentElement.lang === 'en';
-  const T = (ru, en) => (EN ? en : ru);
-  const P = EN ? '/en' : '';
-  const objects = (n) => (EN ? `${n} listing${n === 1 ? '' : 's'}` : `${n} ${plural(n, ['объект', 'объекта', 'объектов'])}`);
+  // язык страницы: переводы лежат в /en/, /zh/ и /tr/. T(ru, en) — короткие фразы; для zh и tr перевод берётся из CL по английской фразе.
+  const LANG = (['en', 'zh', 'tr'].find((l) => (document.documentElement.lang || '').toLowerCase().startsWith(l))) || 'ru';
+  const EN = LANG !== 'ru';
+  const CL = {
+    zh: {
+      'RSD': '第纳尔', 'Price on request': '价格面议', 'Price up to': '最高价格', 'Remove from saved': '从收藏中移除', 'Save': '收藏', 'Saved': '已收藏',
+      ' m²': ' m²', 'from': '从', 'up to': '最高', 'Found': '找到', 'The map did not load. Check your connection and refresh the page.': '地图未能加载。请检查网络并刷新页面。',
+      'Details': '详情', 'Previous photo': '上一张照片', 'Next photo': '下一张照片', 'New': '新', 'Area': '面积', 'm²': 'm²', 'Rooms': '房间', 'Floor': '楼层', ' / mo': ' / 月',
+      'No listings in this part of the map. Zoom out or change the filter.': '地图的这一区域没有房源。请缩小地图或更改筛选条件。', 'On the map': '地图上',
+      'Price, € *': '价格，€ *', 'Monthly rent, € *': '月租金，€ *', 'Photo': '照片', 'Remove photo': '删除照片', 'Cover': '封面',
+      'Fill in the fields marked with an asterisk and confirm your consent.': '请填写带星号的字段并确认同意。', 'Sending…': '正在发送…',
+      'Thank you! Your request is with an agent; we will reply shortly.': '谢谢！您的需求已发送给经纪人，我们会尽快回复。',
+      'We opened the messenger with a ready message, just press Send.': '已为您打开通讯软件并填好消息，请点击发送。',
+      'Thank you! Your request has been received; a specialist will contact you shortly.': '谢谢！我们已收到您的需求，专员会尽快与您联系。',
+      'Please enter your name and phone number.': '请填写姓名和电话。',
+    },
+    tr: {
+      'RSD': 'RSD', 'Price on request': 'Fiyat talep üzerine', 'Price up to': 'En fazla fiyat', 'Remove from saved': 'Favorilerden çıkar', 'Save': 'Favorilere ekle', 'Saved': 'Favorilerde',
+      ' m²': ' m²', 'from': 'en az', 'up to': 'en fazla', 'Found': 'Bulunan', 'The map did not load. Check your connection and refresh the page.': 'Harita yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.',
+      'Details': 'Ayrıntılar', 'Previous photo': 'Önceki fotoğraf', 'Next photo': 'Sonraki fotoğraf', 'New': 'Yeni', 'Area': 'Alan', 'm²': 'm²', 'Rooms': 'Oda', 'Floor': 'Kat', ' / mo': ' / ay',
+      'No listings in this part of the map. Zoom out or change the filter.': 'Haritanın bu bölümünde ilan yok. Haritayı uzaklaştırın veya filtreyi değiştirin.', 'On the map': 'Haritada',
+      'Price, € *': 'Fiyat, € *', 'Monthly rent, € *': 'Aylık kira, € *', 'Photo': 'Fotoğraf', 'Remove photo': 'Fotoğrafı kaldır', 'Cover': 'Kapak',
+      'Fill in the fields marked with an asterisk and confirm your consent.': 'Yıldızlı alanları doldurun ve onayınızı verin.', 'Sending…': 'Gönderiliyor…',
+      'Thank you! Your request is with an agent; we will reply shortly.': 'Teşekkürler! Talebiniz danışmana iletildi, kısa süre içinde yanıt vereceğiz.',
+      'We opened the messenger with a ready message, just press Send.': 'Mesajlaşma uygulamasını hazır bir mesajla açtık, Gönder\'e basmanız yeterli.',
+      'Thank you! Your request has been received; a specialist will contact you shortly.': 'Teşekkürler! Talebiniz alındı, bir uzman kısa süre içinde sizinle iletişime geçecek.',
+      'Please enter your name and phone number.': 'Lütfen adınızı ve telefon numaranızı girin.',
+    },
+  };
+  const T = (ru, en) => (LANG === 'ru' ? ru : LANG === 'en' ? en : (CL[LANG][en] ?? en));
+  // фразы с подстановками: по варианту на каждый язык
+  const T4 = (ru, en, zh, tr) => ({ ru, en, zh, tr })[LANG];
+  const P = EN ? `/${LANG}` : '';
+  const objects = (n) => T4(`${n} ${plural(n, ['объект', 'объекта', 'объектов'])}`, `${n} listing${n === 1 ? '' : 's'}`, `${n} 套房源`, `${n} ilan`);
   // ---------- валюта: евро, динары, рубли ----------
   let RATES = { EUR: 1 };
   try { RATES = { ...RATES, ...JSON.parse(document.documentElement.dataset.rates || '{}') }; } catch (e) { /* только евро */ }
@@ -98,10 +127,10 @@
 
   // ---------- выпадающие фильтры: одновременно открыт один ----------
   document.addEventListener('click', (e) => {
-    $$('details.dd[open], details.burger[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+    $$('details.dd[open], details.burger[open], details.lang-dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') $$('details.dd[open], details.burger[open]').forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
+    if (e.key === 'Escape') $$('details.dd[open], details.burger[open], details.lang-dd[open]').forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
   });
 
   // ---------- каталог ----------
@@ -145,7 +174,7 @@
         if (checked.length === 1) text = checked[0].closest('label').querySelector('span').textContent;
         else if (checked.length > 1) text = `${base}: ${checked.length}`;
         else if (nums.some(Boolean)) {
-          const unit = (base === 'Цена' || base === 'Price') ? ` ${SYM[cur]}` : T(' м²', ' m²');
+          const unit = ['Цена', 'Price', '价格', 'Fiyat'].includes(base) ? ` ${SYM[cur]}` : T(' м²', ' m²');
           text = nums[0] && nums[1] ? `${nums[0].toLocaleString('ru-RU')}–${nums[1].toLocaleString('ru-RU')}${unit}` : nums[0] ? `${T('от', 'from')} ${nums[0].toLocaleString('ru-RU')}${unit}` : `${T('до', 'up to')} ${nums[1].toLocaleString('ru-RU')}${unit}`;
         }
         lab.textContent = text;
@@ -188,7 +217,7 @@
       found.textContent = `${T('Найдено', 'Found')}: ${objects(visible.length)}`;
       empty.hidden = visible.length > 0;
       more.hidden = view === 'map' || visible.length <= shown;
-      if (!more.hidden) more.textContent = T(`Показать ещё ${Math.min(PAGE, visible.length - shown)} из ${visible.length - shown}`, `Show ${Math.min(PAGE, visible.length - shown)} more of ${visible.length - shown}`);
+      if (!more.hidden) more.textContent = T4(`Показать ещё ${Math.min(PAGE, visible.length - shown)} из ${visible.length - shown}`, `Show ${Math.min(PAGE, visible.length - shown)} more of ${visible.length - shown}`, `再显示 ${Math.min(PAGE, visible.length - shown)} 套（剩余 ${visible.length - shown} 套）`, `${visible.length - shown} ilandan ${Math.min(PAGE, visible.length - shown)} tane daha göster`);
       labels();
       if (view === 'map') drawMap();
       // адрес страницы
@@ -367,7 +396,7 @@
         const pts = [];
         data.filter((d) => !deal || d.d === deal).forEach((d) => {
           const icon = L.divIcon({ className: '', html: `<span class="pin">${d.p ? money(d.p) : '—'}</span>`, iconSize: [0, 0] });
-          L.marker(d.g, { icon }).addTo(layer).bindPopup(`<div class="map-pop">${d.img ? `<img src="${d.img}" alt="">` : ''}<b>${money(d.p)}${d.d === 'rent' && d.p ? T(' / мес', ' / mo') : ''}</b><span>${d.t}</span><br><span>${d.ad || d.pl}</span><br><a href="${d.u}">Подробнее</a></div>`);
+          L.marker(d.g, { icon }).addTo(layer).bindPopup(`<div class="map-pop">${d.img ? `<img src="${d.img}" alt="">` : ''}<b>${money(d.p)}${d.d === 'rent' && d.p ? T(' / мес', ' / mo') : ''}</b><span>${d.t}</span><br><span>${d.ad || d.pl}</span><br><a href="${d.u}">${T('Подробнее', 'Details')}</a></div>`);
           pts.push(d.g);
         });
         if (fit && pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
@@ -497,7 +526,7 @@
       const btn = of.querySelector('[data-owner-submit]');
       btn.disabled = true;
       note.classList.remove('err');
-      note.textContent = photos.length ? T(`Отправляю объявление и ${photos.length} фото…`, `Sending the listing and ${photos.length} photos…`) : T('Отправляю…', 'Sending…');
+      note.textContent = photos.length ? T4(`Отправляю объявление и ${photos.length} фото…`, `Sending the listing and ${photos.length} photos…`, `正在发送房源和 ${photos.length} 张照片…`, `İlan ve ${photos.length} fotoğraf gönderiliyor…`) : T('Отправляю…', 'Sending…');
       try {
         const r = await fetch('/api/submit', { method: 'POST', body: fd });
         const j = await r.json().catch(() => ({}));
@@ -507,7 +536,7 @@
         scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       } catch (err) {
         note.classList.add('err');
-        note.innerHTML = T(`Не получилось отправить: ${err.message}. Напишите нам напрямую в <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `Could not send: ${err.message}. Please message us directly on <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`);
+        note.innerHTML = T4(`Не получилось отправить: ${err.message}. Напишите нам напрямую в <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `Could not send: ${err.message}. Please message us directly on <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `发送失败：${err.message}。请直接通过 <a href="https://t.me/${of.dataset.tg}">Telegram</a> 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen bize doğrudan <a href="https://t.me/${of.dataset.tg}">Telegram</a> üzerinden yazın.`);
         btn.disabled = false;
       }
     });
@@ -598,7 +627,11 @@
         form.reset();
       } catch (err) {
         // запасной путь: открыть мессенджер с готовым текстом
-        const text = EN ? `Hello! My name is ${f.name.value.trim()}, phone ${f.phone.value.trim()}.${f.wish.value.trim() ? ` I am looking for: ${f.wish.value.trim()}.` : ''} Please send me a selection.` : `Здравствуйте! Меня зовут ${f.name.value.trim()}, телефон ${f.phone.value.trim()}.${f.wish.value.trim() ? ` Ищу: ${f.wish.value.trim()}.` : ''} Пришлите, пожалуйста, подборку.`;
+        const nm = f.name.value.trim(), ph = f.phone.value.trim(), wish = f.wish.value.trim();
+        const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${ph}.${wish ? ` Ищу: ${wish}.` : ''} Пришлите, пожалуйста, подборку.`,
+          `Hello! My name is ${nm}, phone ${ph}.${wish ? ` I am looking for: ${wish}.` : ''} Please send me a selection.`,
+          `您好！我叫 ${nm}，电话 ${ph}。${wish ? `我在找：${wish}。` : ''}请给我发送房源清单。`,
+          `Merhaba! Benim adım ${nm}, telefonum ${ph}.${wish ? ` Aradığım: ${wish}.` : ''} Lütfen bana bir ilan listesi gönderin.`);
         if (via === 'wa' && form.dataset.wa) window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         else window.open(`https://t.me/${form.dataset.tg}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         note.textContent = T('Открыли мессенджер с готовым сообщением, нажмите «Отправить».', 'We opened the messenger with a ready message, just press Send.');
@@ -636,7 +669,11 @@
         note.textContent = T('Спасибо! Заявка принята, специалист свяжется с вами в ближайшее время.', 'Thank you! Your request has been received; a specialist will contact you shortly.');
         form.reset();
       } catch (err) {
-        const text = EN ? `Hello! My name is ${f.name.value.trim()}, phone ${f.phone.value.trim()}. I need a consultation: ${service}.${f.comment.value.trim() ? ` ${f.comment.value.trim()}` : ''}` : `Здравствуйте! Меня зовут ${f.name.value.trim()}, телефон ${f.phone.value.trim()}. Нужна консультация: ${service}.${f.comment.value.trim() ? ` ${f.comment.value.trim()}` : ''}`;
+        const nm = f.name.value.trim(), ph = f.phone.value.trim(), cm = f.comment.value.trim();
+        const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${ph}. Нужна консультация: ${service}.${cm ? ` ${cm}` : ''}`,
+          `Hello! My name is ${nm}, phone ${ph}. I need a consultation: ${service}.${cm ? ` ${cm}` : ''}`,
+          `您好！我叫 ${nm}，电话 ${ph}。我需要咨询：${service}。${cm ? ` ${cm}` : ''}`,
+          `Merhaba! Benim adım ${nm}, telefonum ${ph}. Danışmanlık istiyorum: ${service}.${cm ? ` ${cm}` : ''}`);
         if (via === 'wa' && form.dataset.wa) window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         else window.open(`https://t.me/${form.dataset.tg}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         note.textContent = T('Открыли мессенджер с готовым сообщением, нажмите «Отправить».', 'We opened the messenger with a ready message, just press Send.');
@@ -670,7 +707,7 @@
         form.hidden = true; done.hidden = false;
       } catch (err) {
         note.classList.add('err');
-        note.textContent = T(`Не получилось отправить: ${err.message}. Напишите нам в WhatsApp или Telegram, кнопки на странице.`, `Could not send: ${err.message}. Please message us on WhatsApp or Telegram using the buttons on the page.`);
+        note.textContent = T4(`Не получилось отправить: ${err.message}. Напишите нам в WhatsApp или Telegram, кнопки на странице.`, `Could not send: ${err.message}. Please message us on WhatsApp or Telegram using the buttons on the page.`, `发送失败：${err.message}。请使用页面上的按钮通过 WhatsApp 或 Telegram 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen sayfadaki düğmeleri kullanarak bize WhatsApp veya Telegram üzerinden yazın.`);
       } finally {
         btn.disabled = false;
       }

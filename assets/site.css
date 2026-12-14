@@ -758,6 +758,14 @@ p { margin: 0; }
 .lang-sw:hover { border-color: currentColor; }
 .has-hero .hdr:not(.is-solid):not(:hover):not(:focus-within) .lang-sw { border-color: rgba(255,255,255,.5); }
 @media (max-width: 720px) { .lang-sw { min-width: 34px; height: 34px; } }
+/* выбор языка: RU / EN / 中文 / TR */
+.lang-dd { position: relative; }
+.lang-dd > summary { list-style: none; cursor: pointer; }
+.lang-dd > summary::-webkit-details-marker { display: none; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; display: grid; min-width: 96px; padding: 6px 0; background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.lang-menu a { padding: 9px 16px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-decoration: none; color: var(--ink); }
+.lang-menu a:hover { background: var(--soft); }
+.lang-menu a[aria-current="true"] { color: var(--muted); }
 
 /* гайды для релокантов (/gidy/) */
 .guide-meta { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
