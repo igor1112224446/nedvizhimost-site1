@@ -1266,7 +1266,7 @@ write('kontakty/index.html', page({
   title: `Контакты — ${SITE.name}`, desc: 'Как связаться с агентством: Telegram, WhatsApp, телефон.', url: '/kontakty/', nav: 'contacts',
   body: `<section class="page-head"><div class="wrap">${crumbs([['/', 'Главная'], ['/kontakty/', 'Контакты']])}<h1>Контакты</h1><p class="page-lead">Работаем с русскоязычными клиентами в Белграде: подбор жилья, просмотры, проверка документов, белый картон, счёт в банке и ВНЖ.</p></div></section>
 <section class="block block-tight"><div class="wrap"><dl class="contacts">
-  ${SITE.phone || SITE.phone2 ? `<div><dt>Телефон</dt><dd>${phonesInline()}</dd></div>` : ''}
+  ${SITE.phone || SITE.phone2 ? `<div><dt>Телефон</dt><dd>${phonesInline().replace(', ', '<br>')}</dd></div>` : ''}
   <div><dt>Telegram</dt><dd><a href="https://t.me/${esc(SITE.tg)}" rel="noopener">@${esc(SITE.tg)}</a></dd></div>
   ${waDigits ? `<div><dt>WhatsApp</dt><dd><a href="https://wa.me/${waDigits}" rel="noopener">${esc(SITE.phone2 && waDigits === String(SITE.phone2).replace(/[^\d]/g, '') ? SITE.phone2 : '+' + waDigits)}</a></dd></div>` : ''}
   ${SITE.channel ? `<div><dt>Канал с новыми объектами</dt><dd><a href="https://t.me/${esc(SITE.channel)}" rel="noopener">@${esc(SITE.channel)}</a></dd></div>` : ''}
