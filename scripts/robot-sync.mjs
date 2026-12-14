@@ -171,7 +171,7 @@ async function getImage(urls) {
 
 // ---------- основной ход ----------
 function photoFiles() {
-  try { return execSync('git ls-tree -r --name-only HEAD photos', { cwd: ROOT, maxBuffer: 64e6, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n').filter(Boolean).length; }
+  try { return execSync('git ls-files -- photos', { cwd: ROOT, maxBuffer: 64e6, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n').filter(Boolean).length; }
   catch { return 0; }
 }
 

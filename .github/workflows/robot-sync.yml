@@ -1,4 +1,5 @@
-# Раз в день забирает новые объекты из облачного робота halo-probe и добавляет их на сайт.
+# Раз в день убирает аренду, добавленную больше 30 дней назад (scripts/prune-rent.mjs),
+# и забирает новые объекты из облачного робота halo-probe и добавляет их на сайт.
 # Нужны секреты репозитория (Settings → Secrets and variables → Actions):
 #   ROBOT_URL — адрес робота, например https://halo-probe.<ваш>.workers.dev
 #   ROBOT_KEY — ключ робота (ADMIN_KEY)
@@ -32,6 +33,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Убрать аренду старше 30 дней
+        id: prune
+        run: node scripts/prune-rent.mjs
       - name: Забрать новые объекты
         id: sync
         env:
@@ -39,21 +43,22 @@ jobs:
           ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
         run: node scripts/robot-sync.mjs
       - name: Коммит и отправка
-        if: steps.sync.outputs.added != '' && steps.sync.outputs.added != '0'
+        if: (steps.sync.outputs.added != '' && steps.sync.outputs.added != '0') || (steps.prune.outputs.removed != '' && steps.prune.outputs.removed != '0')
         env:
-          ADDED: ${{ steps.sync.outputs.added }}
+          ADDED: ${{ steps.sync.outputs.added || '0' }}
+          REMOVED: ${{ steps.prune.outputs.removed || '0' }}
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --sparse data photos
-          git commit -m "Объекты: +${ADDED} (робот)"
+          git commit -m "Объекты: +${ADDED} (робот), −${REMOVED} (аренда старше 30 дней)"
           for i in 1 2 3; do
             git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 10
           done
           exit 1
       - name: Сохранить отметку без новых объектов
-        if: steps.sync.outputs.added == '0'
+        if: steps.sync.outputs.added == '0' && (steps.prune.outputs.removed == '' || steps.prune.outputs.removed == '0')
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

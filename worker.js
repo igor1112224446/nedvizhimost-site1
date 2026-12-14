@@ -287,7 +287,7 @@ const CANONICAL_HOST = 'maxisgroup-serbia.com';
 
 let objMap = null; // номер объекта -> адрес страницы (dist/obekt-map.json)
 async function objectRedirect(request, env, url) {
-  const m = url.pathname.match(/^(\/en)?\/obekt\/([a-z]{2}-\d+)/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/obekt\/([a-z]{2}-\d+)/);
   if (!m) return null;
   const prefix = m[1] || '';
   if (!objMap) {
@@ -303,8 +303,17 @@ async function objectRedirect(request, env, url) {
 // Страница района, которой больше нет (объекты сданы или «район» был мусорным полем, например /arenda/luksuzan/):
 // постоянный редирект в общий раздел аренды или продажи, а не 404
 function sectionRedirect(url) {
-  const m = url.pathname.match(/^(\/en)?\/(arenda|prodazha)\/[a-z0-9-]+\/?$/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/(arenda|prodazha)\/[a-z0-9-]+\/?$/);
   return m ? Response.redirect(`${url.origin}${m[1] || ''}/${m[2]}/`, 301) : null;
+}
+
+// Объявления, которого больше нет (аренда старше 30 дней убирается автоматически, scripts/prune-rent.mjs):
+// постоянный редирект в раздел аренды или продажи по слову в адресе, а не 404
+function goneListingRedirect(url) {
+  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/obekt\/([a-z0-9-]+)\/?$/);
+  if (!m) return null;
+  const section = /(^|-)(izdavanje|arenda)(-|$)/.test(m[2]) ? 'arenda' : /(^|-)(prodaja|prodazha)(-|$)/.test(m[2]) ? 'prodazha' : null;
+  return section ? Response.redirect(`${url.origin}${m[1] || ''}/${section}/`, 301) : null;
 }
 
 export default {
@@ -319,7 +328,7 @@ export default {
     if (url.pathname === '/api/submit') return submit(request, env, ctx);
     if (url.pathname === '/api/lead') return lead(request, env, ctx);
     const res = await env.ASSETS.fetch(request);
-    if (res.status === 404 && read) return (await objectRedirect(request, env, url)) || sectionRedirect(url) || res;
+    if (res.status === 404 && read) return (await objectRedirect(request, env, url)) || sectionRedirect(url) || goneListingRedirect(url) || res;
     return res;
   },
 };
