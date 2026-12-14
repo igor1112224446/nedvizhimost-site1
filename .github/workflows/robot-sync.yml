@@ -1,0 +1,67 @@
+# Раз в день забирает новые объекты из облачного робота halo-probe и добавляет их на сайт.
+# Нужны секреты репозитория (Settings → Secrets and variables → Actions):
+#   ROBOT_URL — адрес робота, например https://halo-probe.<ваш>.workers.dev
+#   ROBOT_KEY — ключ робота (ADMIN_KEY)
+# После коммита Cloudflare сам пересобирает сайт, как раньше после публикации из расширения.
+name: Объекты из робота
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 09:00 по Белграду зимой, 10:00 летом
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            data
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Забрать новые объекты
+        id: sync
+        env:
+          ROBOT_URL: ${{ secrets.ROBOT_URL }}
+          ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
+        run: node scripts/robot-sync.mjs
+      - name: Коммит и отправка
+        if: steps.sync.outputs.added != '' && steps.sync.outputs.added != '0'
+        env:
+          ADDED: ${{ steps.sync.outputs.added }}
+        run: |
+          git config user.name "Robot sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse data photos
+          git commit -m "Объекты: +${ADDED} (робот)"
+          for i in 1 2 3; do
+            git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: Сохранить отметку без новых объектов
+        if: steps.sync.outputs.added == '0'
+        run: |
+          git config user.name "Robot sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse data/robot-sync.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Объекты: отметка робота [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 10
+          done
+          exit 1
