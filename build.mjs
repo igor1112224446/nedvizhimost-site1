@@ -245,6 +245,10 @@ const objects = (n) => `${n}\u00a0${plural(n, ['объект', 'объекта',
 const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : '');
 const waDigits = String(SITE.whatsapp || '').replace(/[^\d]/g, '');
 const telHref = 'tel:' + String(SITE.phone || '').replace(/[^\d+]/g, '');
+// Второй телефон (на нём WhatsApp): data/site.json ключ "phone2".
+const tel2Href = 'tel:' + String(SITE.phone2 || '').replace(/[^\d+]/g, '');
+const phone2Link = (cls = '') => (SITE.phone2 ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(tel2Href)}">${esc(SITE.phone2)}</a>` : '');
+const phonesInline = () => [SITE.phone ? `<a href="${esc(telHref)}">${esc(SITE.phone)}</a>` : '', phone2Link()].filter(Boolean).join(', ');
 const DEAL = {
   rent: { path: 'arenda', name: 'Снять', h1: 'Аренда квартир и домов в Белграде', lead: 'Квартиры и дома от собственников. Отвезём на просмотры отобранных вариантов и поможем с белым картоном.', per: ' / мес' },
   sale: { path: 'prodazha', name: 'Купить', h1: 'Квартиры и дома в Белграде на продажу', lead: 'Квартиры и дома от собственников. Проверим документы и сопроводим сделку от просмотра до регистрации права.', per: '' },
@@ -470,6 +474,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
           <a href="/izbrannoe/">Избранное</a>
           <a href="/kontakty/">Контакты</a>
           ${SITE.phone ? `<a href="${esc(telHref)}">${esc(SITE.phone)}</a>` : ''}
+          ${phone2Link()}
         </div>
       </details>
     </div>
@@ -493,6 +498,7 @@ function footer() {
       <a class="ftr-logo" href="/" aria-label="${esc(BRAND)}, на главную"><img src="/assets/maxis-logo-white.png" alt="${esc(BRAND)} DOO" width="180" height="142" loading="lazy"></a>
       <div class="ftr-contacts">
         ${SITE.phone ? `<a class="ftr-phone" href="${esc(telHref)}">${esc(SITE.phone)}</a>` : ''}
+        ${phone2Link('ftr-phone')}
         <div class="ftr-msg">
           <a href="https://t.me/${esc(SITE.tg)}" rel="noopener">Telegram</a>
           ${waDigits ? `<a href="https://wa.me/${waDigits}" rel="noopener">WhatsApp</a>` : ''}
@@ -1158,7 +1164,7 @@ ${serviceForm(null)}`,
     <a class="btn btn-dark btn-wide" href="#konsultaciya">Оставить заявку</a>
     ${waDigits ? `<a class="btn btn-line btn-wide" href="https://wa.me/${waDigits}?text=${encodeURIComponent(`Здравствуйте! Интересует услуга: ${x.h1}`)}" rel="noopener">${ICON.wa}WhatsApp</a>` : ''}
     <a class="btn btn-line btn-wide" href="https://t.me/${esc(SITE.tg)}?text=${encodeURIComponent(`Здравствуйте! Интересует услуга: ${x.h1}`)}" rel="noopener">${ICON.tg}Telegram</a>
-    ${SITE.phone ? `<p class="panel-note">Телефон: <a href="${esc(telHref)}">${esc(SITE.phone)}</a></p>` : ''}
+    ${SITE.phone || SITE.phone2 ? `<p class="panel-note">Телефон: ${phonesInline()}</p>` : ''}
   </div></aside>
 </div>
 ${serviceForm(x)}
@@ -1195,7 +1201,7 @@ ${serviceForm(x)}
     ${row('Лицензия агента', 'Broj licence posrednika', L.agentLicense ? `№ ${esc(L.agentLicense)}${L.agentName ? `, ${esc(L.agentName)}` : ''}` : '')}
     ${row('Директор', 'Direktor', esc(L.director))}
     ${row('Страхование ответственности', 'Osiguranje od odgovornosti', esc(L.insurance))}
-    ${row('Телефон', 'Telefon', SITE.phone ? `<a href="${esc(telHref)}">${esc(SITE.phone)}</a>` : '')}
+    ${row('Телефон', 'Telefon', phonesInline())}
     ${row('Сайт', 'Internet stranica', esc(SITE.url || ''))}
   </dl>
 </div></section>
@@ -1260,9 +1266,9 @@ write('kontakty/index.html', page({
   title: `Контакты — ${SITE.name}`, desc: 'Как связаться с агентством: Telegram, WhatsApp, телефон.', url: '/kontakty/', nav: 'contacts',
   body: `<section class="page-head"><div class="wrap">${crumbs([['/', 'Главная'], ['/kontakty/', 'Контакты']])}<h1>Контакты</h1><p class="page-lead">Работаем с русскоязычными клиентами в Белграде: подбор жилья, просмотры, проверка документов, белый картон, счёт в банке и ВНЖ.</p></div></section>
 <section class="block block-tight"><div class="wrap"><dl class="contacts">
-  ${SITE.phone ? `<div><dt>Телефон</dt><dd><a href="${esc(telHref)}">${esc(SITE.phone)}</a></dd></div>` : ''}
+  ${SITE.phone || SITE.phone2 ? `<div><dt>Телефон</dt><dd>${phonesInline()}</dd></div>` : ''}
   <div><dt>Telegram</dt><dd><a href="https://t.me/${esc(SITE.tg)}" rel="noopener">@${esc(SITE.tg)}</a></dd></div>
-  ${waDigits ? `<div><dt>WhatsApp</dt><dd><a href="https://wa.me/${waDigits}" rel="noopener">Написать</a></dd></div>` : ''}
+  ${waDigits ? `<div><dt>WhatsApp</dt><dd><a href="https://wa.me/${waDigits}" rel="noopener">${esc(SITE.phone2 && waDigits === String(SITE.phone2).replace(/[^\d]/g, '') ? SITE.phone2 : '+' + waDigits)}</a></dd></div>` : ''}
   ${SITE.channel ? `<div><dt>Канал с новыми объектами</dt><dd><a href="https://t.me/${esc(SITE.channel)}" rel="noopener">@${esc(SITE.channel)}</a></dd></div>` : ''}
   <div><dt>Адрес</dt><dd>${esc(L.address)}</dd></div>
   <div><dt>Компания</dt><dd>${esc(L.company)}</dd></div>
@@ -1344,7 +1350,7 @@ ${leadForm()}`,
     ${waDigits ? `<a class="btn btn-line btn-wide" href="https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}" rel="noopener">${ICON.wa}WhatsApp</a>` : ''}
     <a class="btn btn-line btn-wide" href="https://t.me/${esc(SITE.tg)}?text=${encodeURIComponent(msg)}" rel="noopener">${ICON.tg}Telegram</a>
     <a class="link-arrow" href="/${DEAL[g.deal].path}/">${g.deal === 'sale' ? 'Квартиры на продажу' : 'Квартиры в аренду'}</a>
-    ${SITE.phone ? `<p class="panel-note">Телефон: <a href="${esc(telHref)}">${esc(SITE.phone)}</a></p>` : ''}
+    ${SITE.phone || SITE.phone2 ? `<p class="panel-note">Телефон: ${phonesInline()}</p>` : ''}
   </div></aside>
 </div>
 ${leadForm(g.cta.h)}
@@ -1408,7 +1414,7 @@ write('llms.txt', `# ${SITE.name}
 > Каталог квартир и домов в Белграде (Сербия) для аренды и покупки, объекты от собственников, описания на русском языке. Агентство помогает русскоязычным клиентам с подбором жилья, просмотрами, белым картоном, регистрацией, банковским счётом и ВНЖ.
 
 Агентство: ${L.company}, ${L.address}. Номер в Реестре посредников Сербии: ${L.registry}.
-Контакты: Telegram @${SITE.tg}${SITE.phone ? `, телефон ${SITE.phone}` : ''}.
+Контакты: Telegram @${SITE.tg}${SITE.phone ? `, телефон ${SITE.phone}` : ''}${SITE.phone2 ? `, телефон ${SITE.phone2}` : ''}${waDigits ? `, WhatsApp +${waDigits}` : ''}.
 
 ## Услуги
 ${SERVICES.map((x) => `- [${x.h1}](${abs(`/uslugi/${x.slug}/`)})`).join('\n')}
