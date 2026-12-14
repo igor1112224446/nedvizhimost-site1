@@ -70,7 +70,9 @@ async function submit(request, env, ctx) {
   return json({ ok: true });
 }
 
-// ---------- Автоответ клиенту в WhatsApp (GREEN-API) ----------
+// ---------- Ответ клиенту в WhatsApp ----------
+// По умолчанию в уведомлении о заявке есть кнопка «Ответить в WhatsApp» с готовым текстом (бесплатно).
+// Полный автоответ через GREEN-API (платный тариф) включается переменными ниже; тогда кнопки нет.
 // Сразу после заявки клиенту уходит приветствие от Игоря на языке страницы, с которой пришла заявка.
 // Переменные в Cloudflare: AUTOREPLY = on (включить), GREEN_ID (номер инстанса), GREEN_TOKEN (секрет),
 // GREEN_API_URL (необязательно; по умолчанию https://ПЕРВЫЕ-4-ЦИФРЫ-ИНСТАНСА.api.greenapi.com).
@@ -192,6 +194,13 @@ async function lead(request, env, ctx) {
     m.append('text', text);
     m.append('parse_mode', 'HTML');
     m.append('link_preview_options', JSON.stringify({ is_disabled: !viewing }));
+    // кнопка «Ответить в WhatsApp»: открывает WhatsApp с готовым приветствием на языке клиента (бесплатно, отправку жмёт агент)
+    const waTo = replyKind && !autoreplyOn(env) ? waNumber(g('phone')) : '';
+    if (waTo) {
+      const first = g('name').split(/\s+/)[0].slice(0, 40) || g('name');
+      const greet = AUTOREPLY_TEXT[replyKind][leadLang(fd, request)](first);
+      m.append('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: 'Ответить в WhatsApp', url: `https://wa.me/${waTo}?text=${encodeURIComponent(greet)}` }]] }));
+    }
     await tg(env, 'sendMessage', m);
   } catch (e) {
     startAutoreply();
