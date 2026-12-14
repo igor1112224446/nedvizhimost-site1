@@ -324,7 +324,7 @@ const ICON = {
 const logoMark = (inv = false) => `<a class="logo${inv ? ' logo-inv' : ''}" href="/" aria-label="${esc(BRAND)}, на главную">
   <img class="logo-ico logo-ico-dark" src="/assets/maxis-icon-navy.png" alt="" width="40" height="40">
   <img class="logo-ico logo-ico-light" src="/assets/maxis-icon-white.png" alt="" width="40" height="40">
-  <span class="logo-txt"><span class="logo-name">${esc(BRAND)}</span><span class="logo-sub">Агентство недвижимости</span></span>
+  <span class="logo-txt"><span class="logo-name" lang="en">${esc(BRAND)}</span><span class="logo-sub">Агентство недвижимости</span></span>
 </a>`;
 
 const T = EN ? makeTranslator(ROOT) : null;

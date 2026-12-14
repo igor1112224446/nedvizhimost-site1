@@ -183,7 +183,7 @@ function tr(H) {
     if (s === 'дом') return 'müstakil ev';
     if (s === 'квартира') return 'daire';
     const n = roomsOf(s);
-    return n ? `${n} odalı daire` : null;
+    return n ? `${String(n).replace('.', ',')} odalı daire` : null;
   }
   const n = (x) => `${String(x).trim()} ilan`;
   const date = (s) => s.replace(/(\d+) ([а-я]+) (\d{4})/g, (m, d, mo, y) => (MONTH_N[mo] ? `${d} ${TR_MONTHS[MONTH_N[mo]]} ${y}` : m));
@@ -227,7 +227,7 @@ function tr(H) {
     [/^Медиана по объявлениям в нашем каталоге на (\S+)\. Это ориентир, а не рыночная оценка\.$/, (m) => `${m[1]} itibarıyla kataloğumuzdaki ilanların medyanı. Bir fikir verir, piyasa değerlemesi değildir.`],
     [/^Цены указаны в евро\. Курс для пересчёта на (\S+): 1 € = (\S+) дин\. = (\S+) ₽\.$/, (m) => `Fiyatlar euro cinsindendir. ${m[1]} kuru: 1 € = ${m[2]} RSD = ${m[3]} RUB.`],
     [/^Пересчёт из евро по курсу на (\S+)\. Цена в договоре — в евро\.$/, (m) => `${m[1]} kuruyla eurodan çevrilmiştir. Sözleşme fiyatı euro cinsindendir.`],
-    [/^(\d[\d,]*)–(\d[\d,]*) комнаты$/, (m) => `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} oda`],
+    [/^(\d[\d,]*)–(\d[\d,]*) комнаты$/, (m) => `${m[1]}–${m[2]} oda`],
     [/^(.+), на главную$/, (m) => `${m[1]}, ana sayfa`],
     [/^Посредник: (.+), номер в Реестре посредников (\d+)\.$/, (m) => `Aracı: ${m[1]}, Aracılar Sicili no. ${m[2]}.`],
   ];

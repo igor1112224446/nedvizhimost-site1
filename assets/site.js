@@ -7,7 +7,7 @@
   const EN = LANG !== 'ru';
   const CL = {
     zh: {
-      'RSD': '第纳尔', 'Price on request': '价格面议', 'Price up to': '最高价格', 'Remove from saved': '从收藏中移除', 'Save': '收藏', 'Saved': '已收藏',
+      'Price on request': '价格面议', 'Price up to': '最高价格', 'Remove from saved': '从收藏中移除', 'Save': '收藏', 'Saved': '已收藏',
       ' m²': ' m²', 'from': '从', 'up to': '最高', 'Found': '找到', 'The map did not load. Check your connection and refresh the page.': '地图未能加载。请检查网络并刷新页面。',
       'Details': '详情', 'Previous photo': '上一张照片', 'Next photo': '下一张照片', 'New': '新', 'Area': '面积', 'm²': 'm²', 'Rooms': '房间', 'Floor': '楼层', ' / mo': ' / 月',
       'No listings in this part of the map. Zoom out or change the filter.': '地图的这一区域没有房源。请缩小地图或更改筛选条件。', 'On the map': '地图上',

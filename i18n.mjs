@@ -262,6 +262,7 @@ const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&
 const escA = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escT = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const SR_PLACES = [['新贝尔格莱德', 'Novi Beograd'], ['诺维萨德', 'Novi Sad'], ['市中心', 'Centar'], ['贝尔格莱德', 'Beograd'], ['New Belgrade', 'Novi Beograd'], ['Yeni Belgrad', 'Novi Beograd'], ['Belgrade', 'Beograd'], ['Belgrad', 'Beograd']];
 export function makeTranslator() {
   return {
     str,
@@ -276,6 +277,8 @@ export function makeTranslator() {
         return `>${lead}${escT(str(unesc(txt)))}${trail}<`;
       });
       h = h.replace(/\u0000(\d+)\u0000/g, (m, i) => keep[+i]);
+      // Сербская строка закона о посредниках (lang="sr"): названия города по-сербски, а не на языке страницы
+      h = h.replace(/(<p class="obj-legal" lang="sr">)([\s\S]*?)(<\/p>)/g, (all, a, body, b) => a + SR_PLACES.reduce((t, [x, y]) => t.split(x).join(y), body) + b);
       return links(h);
     },
     report() {
