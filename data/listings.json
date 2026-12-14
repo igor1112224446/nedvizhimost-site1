@@ -80739,11 +80739,11 @@
  },
  {
   "id": "kp-195400221",
-  "slug": "kp-195400221-izdavanje-stan-openstreetmap-contributors",
+  "slug": "kp-195400221-izdavanje-stan-zemun",
   "deal": "rent",
   "type": "apartment",
   "cat": "flat",
-  "title": "Аренда: трёхкомнатная квартира, 100 м², © ОпенСтреетМап цонтрибуторс, Земун",
+  "title": "Аренда: трёхкомнатная квартира, 100 м², Земун",
   "kind": "трёхкомнатная квартира",
   "price": 550,
   "area": 100,
@@ -80751,7 +80751,7 @@
   "city": "Белград",
   "district": "Земун",
   "districtSlug": "zemun",
-  "location": "© ОпенСтреетМап цонтрибуторс",
+  "location": "",
   "street": "",
   "geo": {
    "lat": 44.9016,
@@ -80795,7 +80795,7 @@
    "кондиционер",
    "депозит"
   ],
-  "text": "Сдаётся трёхкомнатная квартира площадью 100 м² в районе © ОпенСтреетМап цонтрибуторс (Земун, Белград). 1-й этаж из 1, с мебелью, отопление газовое, после ремонта, старый фонд. Есть: можно въехать сразу, интернет, терраса, кабельное ТВ, кондиционер, депозит. Аренда 550 € в месяц.",
+  "text": "Сдаётся трёхкомнатная квартира площадью 100 м² в районе Земун (Земун, Белград). 1-й этаж из 1, с мебелью, отопление газовое, после ремонта, старый фонд. Есть: можно въехать сразу, интернет, терраса, кабельное ТВ, кондиционер, депозит. Аренда 550 € в месяц.",
   "originalLang": "sr",
   "original": "Izdaje se potpuno lux opremljen stan u Batajnici na izuzetnoj lokaciji, blizina osnovne skole, vrtica, pijace i autobuske stanice.   Market preko puta.\n\nStan je velicine 100m2 i po strukturi je trosoban. Nalazi se na spratu stambene kuce i ima zaseban ulaz. Grejanje je na gas.  \n\nCena je 550eur.  \n\nObavezan ugovor o zakupu overen kod notara.  \n\nBez kucnih ljubimaca.  \n\nZa sve ostale informacije molimo\nBez posrednika !",
   "photos": 15,
@@ -82017,72 +82017,6 @@
   "updated": "2026-10-25"
  },
  {
-  "id": "kp-195187230",
-  "slug": "kp-195187230-izdavanje-stan-rakovica",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: студия, 27 м², Раковица",
-  "kind": "студия",
-  "price": 35,
-  "area": 27,
-  "rooms": 0.5,
-  "city": "Белград",
-  "district": "Раковица",
-  "districtSlug": "rakovica",
-  "location": "",
-  "street": "Дюе и Драголюба 7",
-  "geo": {
-   "lat": 44.72362,
-   "lng": 20.41866
-  },
-  "facts": [
-   [
-    "Площадь",
-    "27 м²"
-   ],
-   [
-    "Комнат",
-    "студия"
-   ],
-   [
-    "Этаж",
-    "приземный"
-   ],
-   [
-    "Отопление",
-    "кондиционер, аккумуляционные печи"
-   ],
-   [
-    "Мебель",
-    "с мебелью"
-   ],
-   [
-    "Состояние",
-    "после ремонта"
-   ],
-   [
-    "Дом",
-    "дом современной постройки"
-   ]
-  ],
-  "features": [
-   "можно въехать сразу",
-   "интернет",
-   "домофон",
-   "кабельное ТВ",
-   "кондиционер",
-   "видеонаблюдение",
-   "парковка"
-  ],
-  "text": "Сдаётся студия площадью 27 м² в районе Раковица. Приземный этаж, с мебелью, отопление кондиционер, аккумуляционные печи, после ремонта, дом современной постройки. Есть: можно въехать сразу, интернет, домофон, кабельное ТВ, кондиционер, видеонаблюдение, парковка. Аренда 35 € в месяц.",
-  "originalLang": "sr",
-  "original": "✨ APARTMAN STAN NA DAN ✨\n\n✨ PETLOVO BRDO, BEOGRAD ✨\n\nDjuje i Dragoljuba 7 | 27 m² | 35 € / noć\n\nUkoliko tražite miran, čist i potpuno opremljen apartman u Beogradu, dobrodošli!\n\nApartman se nalazi na Petlovom brdu, u prizemlju na praktičnoj lokaciji za goste koji dolaze u Beograd poslovno, turistički ili zbog obaveza.\n\nSmeštaj za 2 odrasle osobe, uz mogućnost smeštaja 2 odrasle osobe + 1 dete.\n\n✨ Apartman poseduje:\n\n* Ugaonu garnituru koja se razvlači u bračni ležaj\n\n* Fotelju na razvlačenje\n\n* Kablovsku televiziju\n\n* Brz Wi-Fi internet\n\n* Klima uređaj\n\n* Kombinovano grejanje – TA peć + klima\n\n* Veš mašinu\n\n* Opremljenu kuhinju\n\n* Frižider\n\n* Kupatilo sa kadom\n\n* Prizemlje – lak pristup bez stepenica\n\n✨ CENA:\n\n35 € / noćenje\n\n➡️ Minimalan boravak: 3 noćenja ⬅️\n\nBlizina Ibarske magistrale omogućava jednostavan pristup različitim delovima Beograda i dalje ka obilaznici.\n\nPetlovo brdo – Djuje i Dragoljuba 7, Beograd, Rakovica. .\n\nApartman je odličan izbor za goste koji žele prijatan i funkcionalan smeštaj po pristupačnoj ceni, uz sve što je potrebno za komforan boravak.\n\n☎️ Rezervacije i informacije:\n\nPozovite ili pošaljite poruku.\n\n✨ Petlovo brdo | Beograd | Stan na dan | Apartman na dan ✨",
-  "photos": 14,
-  "added": "2026-10-25",
-  "updated": "2026-10-25"
- },
- {
   "id": "kp-195834510",
   "slug": "kp-195834510-izdavanje-stan-cukarica",
   "deal": "rent",
@@ -82396,46 +82330,6 @@
   "updated": "2026-10-25"
  },
  {
-  "id": "kp-188327694",
-  "slug": "kp-188327694-izdavanje-stan-savski-venac",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: двухкомнатная квартира, 35 м², Савски-Венац",
-  "kind": "двухкомнатная квартира",
-  "price": 50,
-  "area": 35,
-  "rooms": 2,
-  "city": "Белград",
-  "district": "Савски-Венац",
-  "districtSlug": "savski-venac",
-  "location": "",
-  "street": "",
-  "geo": {
-   "lat": 44.80219,
-   "lng": 20.45655
-  },
-  "facts": [
-   [
-    "Площадь",
-    "35 м²"
-   ],
-   [
-    "Комнат",
-    "2"
-   ]
-  ],
-  "features": [
-   "можно въехать сразу"
-  ],
-  "text": "Сдаётся двухкомнатная квартира площадью 35 м² в районе Савски-Венац. Есть: можно въехать сразу. Аренда 50 € в месяц.",
-  "originalLang": "sr",
-  "original": "Stan na dan sa parkingom u srcu Beograda. . .",
-  "photos": 3,
-  "added": "2026-10-25",
-  "updated": "2026-10-25"
- },
- {
   "id": "kp-196096939",
   "slug": "kp-196096939-izdavanje-stan-grocka",
   "deal": "rent",
@@ -82678,76 +82572,6 @@
   "originalLang": "sr",
   "original": "Izdaje se Namesten Stan Studentici ili Radnici koja je u radnom odnosu. Odlicna likacija. Prevoz: 15;45;78;612 i Beovoz. Stan je dostupan od . god. Depozit obavezan 300 eur. Stan se nalazi u dvorisnoj zgradi sa cetri stana. Svaki stan zasebno. Grejanje i Hladjenje je na Klimi inverter. Rezije su oko 50 eur.",
   "photos": 15,
-  "added": "2026-10-25",
-  "updated": "2026-10-25"
- },
- {
-  "id": "kp-193353294",
-  "slug": "kp-193353294-izdavanje-stan-vozdovac",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: двухкомнатная квартира, 50 м², Вождовац",
-  "kind": "двухкомнатная квартира",
-  "price": 7,
-  "area": 50,
-  "rooms": 2,
-  "city": "Белград",
-  "district": "Вождовац",
-  "districtSlug": "vozdovac",
-  "location": "",
-  "street": "Смештай за раднике Београд",
-  "geo": {
-   "lat": 44.7898,
-   "lng": 20.46665
-  },
-  "facts": [
-   [
-    "Площадь",
-    "50 м²"
-   ],
-   [
-    "Комнат",
-    "2"
-   ],
-   [
-    "Этаж",
-    "приземный"
-   ],
-   [
-    "Отопление",
-    "кондиционер, электрическое"
-   ],
-   [
-    "Мебель",
-    "с мебелью"
-   ],
-   [
-    "Состояние",
-    "после ремонта"
-   ],
-   [
-    "Дом",
-    "дом современной постройки"
-   ]
-  ],
-  "features": [
-   "можно въехать сразу",
-   "интернет",
-   "домофон",
-   "терраса",
-   "кабельное ТВ",
-   "кондиционер",
-   "лоджия",
-   "видеонаблюдение",
-   "лифт",
-   "парковка",
-   "можно с животными"
-  ],
-  "text": "Сдаётся двухкомнатная квартира площадью 50 м² в районе Вождовац. Приземный этаж, с мебелью, отопление кондиционер, электрическое, после ремонта, дом современной постройки. Есть: можно въехать сразу, интернет, домофон, терраса, кабельное ТВ, кондиционер, лоджия, видеонаблюдение, лифт, парковка, можно с животными. Аренда 7 € в месяц.",
-  "originalLang": "sr",
-  "original": "Smeštaj za radnike Beograd – Kvalitetan i povoljan smeštaj na odličnoj lokaciji\n\nTražite smeštaj radnika Beograd koji će vašim zaposlenima pružiti udobnost, čistoću i odlične uslove za boravak? Na pravom ste mestu. Nudimo moderno opremljen smeštaj za radnike Beograd, namenjen domaćim i stranim firmama, građevinskim ekipama, monterima, vozačima, majstorima i svim zaposlenima kojima je potreban siguran i kvalitetan smeštaj u Beogradu.  \n\nIzražena cena u ogladu je za 1 radnika na dnevnom nivou (minimum za boravak je 1 mesec i 4 radnika)\n\nNaš smeštaj radnika Beograd pažljivo je uređen kako bi zadovoljio potrebe svih gostiju. Nakon napornog radnog dana, važno je imati mirno i prijatno mesto za odmor, zbog čega smo obezbedili udobne krevete, besplatan brzi Wi-Fi internet, klima uređaj, TV, potpuno opremljenu kuhinju, stalnu toplu vodu i redovno održavanje svih prostorija. Higijena je jedan od naših najvećih prioriteta, pa su prostorije uvek uredne i spremne za dolazak novih gostiju.  \n\nKada birate smeštaj za radnike Beograd, lokacija igra veoma važnu ulogu. Naš objekat omogućava brz i jednostavan pristup svim delovima grada, industrijskim zonama, fabrikama, gradilištima, poslovnim centrima i glavnim saobraćajnicama. U neposrednoj blizini nalaze se prodavnice, pekare, restorani, apoteke i autobuska stajališta, što svakodnevni boravak čini znatno jednostavnijim.  \n\nNaš smeštaj radnika Beograd predstavlja idealno rešenje za firme kojima je potreban pouzdan smeštaj za zaposlene. Dugogodišnje iskustvo i veliki broj zadovoljnih gostiju potvrđuju kvalitet naše usluge. Trudimo se da svakom gostu obezbedimo prijatan boravak, mirnu atmosferu i uslove u kojima će se osećati kao kod kuće.  \n\nAko vam je potreban smeštaj za radnike Beograd na nekoliko dana, nekoliko nedelja ili duži vremenski period, nudimo fleksibilne uslove i pristupačne cene. Sarađujemo sa kompanijama svih veličina i prilagođavamo se potrebama naših gostiju.  \n\nBirajući naš smeštaj radnika Beograd, dobijate mnogo više od običnog prenoćišta. Dobijate čist, funkcionalan i potpuno opremljen prostor u kojem vaši zaposleni mogu kvalitetno da se odmore i pripreme za novi radni dan. Upravo zbog toga veliki broj firmi nam iz godine u godinu ukazuje poverenje.  \n\nUkoliko tražite pouzdan smeštaj radnika Beograd, kontaktirajte nas i rezervišite termin na vreme. Biće nam zadovoljstvo da budemo vaš izbor za kvalitetan smeštaj za radnike Beograd, uz odličan odnos cene i kvaliteta.  \n\n? Pozovite nas i obezbedite kvalitetan smeštaj za vaše radnike u Beogradu!  \n\n#smestajradnikabeograd #smestajzaradnikebeograd #smestajbeograd #radnickismestaj #stanzaradnike #prenocistebeograd #izdavanjesmestaja #beograd #apartmanibeograd #radnici",
-  "photos": 1,
   "added": "2026-10-25",
   "updated": "2026-10-25"
  },
@@ -83487,44 +83311,6 @@
   "updated": "2026-10-25"
  },
  {
-  "id": "kp-159017133",
-  "slug": "kp-159017133-izdavanje-stan-mladenovac",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: однокомнатная квартира, 20 м², Младеновац",
-  "kind": "однокомнатная квартира",
-  "price": 35,
-  "area": 20,
-  "rooms": 1,
-  "city": "Белград",
-  "district": "Младеновац",
-  "districtSlug": "mladenovac",
-  "location": "",
-  "street": "",
-  "geo": {
-   "lat": 44.43743,
-   "lng": 20.69558
-  },
-  "facts": [
-   [
-    "Площадь",
-    "20 м²"
-   ],
-   [
-    "Комнат",
-    "1"
-   ]
-  ],
-  "features": [],
-  "text": "Сдаётся однокомнатная квартира площадью 20 м² в районе Младеновац. Аренда 35 € в месяц.",
-  "originalLang": "sr",
-  "original": "Antique apartman u sklopu Antique cafe-a, u centru Mladenovca, kompletno odvojena smeštajna jedinica sa terasom s predivnim pogledom na baštu Antique caffe-a, sa fontanom i zelenilom, gde se možete okrepiti predivnom kafom ili nekim drugim pićem, apartman poseduje kompletno opremljenu kuhinju sa šporetom, frižiderom, trpezarijskim stolom. . . Parking obezbedjen.",
-  "photos": 15,
-  "added": "2026-10-25",
-  "updated": "2026-10-25"
- },
- {
   "id": "kp-184130934",
   "slug": "kp-184130934-izdavanje-stan-zemun",
   "deal": "rent",
@@ -83687,37 +83473,6 @@
   "originalLang": "sr",
   "original": "Izdajem stan u kuci u Sremcici, Beograd. Stan je od 84kv koji se nalazi na drugom spratu porodicne kuce koji ima dve spavace sobe sa terasama, kuhinja, trpezarija sa dnevnim boravkom, kupatilo, ostava, ugradni orman. Stan je u sredini i vrlo topao u zimskim danima, ima ta grejanje i ima puno svetlosti takodje ima svoj strujomer, parking ispred kuce i moze da se koristi dvoriste. Zvati na tel 06******** Moca. Stan se nalazi u ulici Zivana Todorovica 4 Sremcica",
   "photos": 14,
-  "added": "2026-10-25",
-  "updated": "2026-10-25"
- },
- {
-  "id": "kp-152009922",
-  "slug": "kp-152009922-izdavanje-stan",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: студия, Белград",
-  "kind": "студия",
-  "price": 20,
-  "area": null,
-  "rooms": 0.5,
-  "city": "Белград",
-  "district": "Белград",
-  "districtSlug": "beograd",
-  "location": "",
-  "street": "",
-  "geo": null,
-  "facts": [
-   [
-    "Комнат",
-    "студия"
-   ]
-  ],
-  "features": [],
-  "text": "Сдаётся студия в районе Белград. Аренда 20 € в месяц.",
-  "originalLang": "sr",
-  "original": "Izdaje se Garsonjera na dan, 24kvd za do 2 osobe, u Višnjici (Višnjica je mirno mesto udaljeno od centra grada 7km), stan je udaljen 600m od autobuske stanice linije 32 (Višnjica-Vukov Spomenik) i 32E (Višnjica-Trg Republike). Stan poseduje klimu, kombinovani frižider, šporet, veš mašinu, Smart TV (kablovska), Wi-fi odličnog kvaliteta, kao i escajg, posteljinu (garnitura se razvlači za spavanje), jastuke i pokrivače, peškire i potrošni materijal za ličnu higijenu (šampon, sapun, gel za tuširanje, toalet papir).\nStan se nalazi u prizemlju porodične kuće i poseduje sopstveni ulaz kao i posebnu kapiju.  \n‼️‼️ Do tri dana boravka cena po danu je 25e, na četiri i više dana 20e po danu ‼️‼️\nZa sva dodatna pitanja sms, viber ili pozvati 06********",
-  "photos": 15,
   "added": "2026-10-25",
   "updated": "2026-10-25"
  },

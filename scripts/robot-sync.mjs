@@ -109,8 +109,9 @@ export function toSite(l, today) {
   const city = placeRu(l.city) || 'Белград';
   const district = placeRu(l.area) || city;
   const districtSlug = slugify(String(l.area || '').replace(/^(gradska\s+)?opština\s+/i, ''));
-  const location = placeRu(l.location);
-  const street = placeRu(l.street);
+  const clean = (v) => (/©|openstreetmap|leaflet|mapbox|google/i.test(String(v || '')) ? '' : v);
+  const location = placeRu(clean(l.location));
+  const street = placeRu(clean(l.street));
   const facts = [];
   if (area) facts.push(['Площадь', `${area} м²`]);
   if (roomsTxt && type === 'apartment') facts.push(['Комнат', roomsTxt]);
@@ -129,7 +130,7 @@ export function toSite(l, today) {
   const text = `${rent ? 'Сдаётся' : 'Продаётся'} ${kind}${area ? ` площадью ${area} м²` : ''} в районе ${location || district}.`
     + (price ? ` ${rent ? 'Аренда' : 'Цена'} ${price.toLocaleString('ru-RU')} €${rent ? ' в месяц' : ''}.` : '');
   const geo = l.geo && Number.isFinite(+l.geo.lat) && Number.isFinite(+l.geo.lng) && +l.geo.lat ? { lat: +l.geo.lat, lng: +l.geo.lng } : null;
-  const slug = [id, rent ? 'izdavanje' : 'prodaja', house ? 'kuca' : land ? 'plac' : 'stan', slugify(l.location || l.area)].filter(Boolean).join('-');
+  const slug = [id, rent ? 'izdavanje' : 'prodaja', house ? 'kuca' : land ? 'plac' : 'stan', slugify(clean(l.location) || l.area)].filter(Boolean).join('-');
   return {
     id, slug, deal, type, cat, title, kind, price, area, rooms, city, district, districtSlug, location, street, geo,
     facts, features, text, originalLang: 'sr', original: String(l.description || '').slice(0, 4000),
@@ -193,7 +194,9 @@ async function main() {
     if (!items.length) break;
     for (const it of items) {
       const l = it.listing || {};
-      const s = /agenc|agencij|investitor/i.test(l.advertiser || '') ? null : toSite(l, today);
+      // аренда дешевле 100 € почти всегда цена за сутки или за койку, на сайте она читалась бы как месячная
+      const lowRent = /izdavanje/i.test(l.deal || '') && num(l.price) && num(l.price) < 100;
+      const s = /agenc|agencij|investitor/i.test(l.advertiser || '') || lowRent ? null : toSite(l, today);
       if (s && !known.has(s.id) && files + MAX_PHOTOS + 2 > FILE_LIMIT) { full = true; break; } // этот объект возьмём в следующий раз
       seen++;
       after = Math.max(after, Number(it.foundAt) || 0);
