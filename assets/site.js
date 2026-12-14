@@ -569,6 +569,7 @@
 
   // ---------- форма подбора: заявка сразу уходит агенту в Telegram ----------
   async function postLead(fd) {
+    fd.set('lang', document.documentElement.lang || 'ru'); // язык страницы: на нём уходит автоответ клиенту
     const r = await fetch('/api/lead', { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || 'не удалось отправить');

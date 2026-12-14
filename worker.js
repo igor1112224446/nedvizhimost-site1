@@ -70,6 +70,76 @@ async function submit(request, env, ctx) {
   return json({ ok: true });
 }
 
+// ---------- Автоответ клиенту в WhatsApp (GREEN-API) ----------
+// Сразу после заявки клиенту уходит приветствие от Игоря на языке страницы, с которой пришла заявка.
+// Переменные в Cloudflare: AUTOREPLY = on (включить), GREEN_ID (номер инстанса), GREEN_TOKEN (секрет),
+// GREEN_API_URL (необязательно; по умолчанию https://ПЕРВЫЕ-4-ЦИФРЫ-ИНСТАНСА.api.greenapi.com).
+// Без AUTOREPLY = on ничего не отправляется.
+const AUTOREPLY_TEXT = {
+  podbor: {
+    ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на подбор квартиры в Белграде. Это для вас актуально?\nВ каком районе вы ищете? В каком бюджете?`,
+    en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request for an apartment search in Belgrade. Is it still relevant for you?\nWhich area are you looking in? What is your budget?`,
+    zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德寻找公寓的申请。现在还需要吗？\n您想在哪个区找房？预算是多少？`,
+    tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da daire bulma talebi bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nHangi semtte arıyorsunuz? Bütçeniz ne kadar?`,
+  },
+  viewing: {
+    ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на просмотр квартиры в Белграде. Это для вас актуально?\nКогда вам удобно посмотреть?`,
+    en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to view an apartment in Belgrade. Is it still relevant for you?\nWhen would it suit you to see it?`,
+    zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德看房的申请。现在还需要吗？\n您什么时候方便看房？`,
+    tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da bir daireyi görmek için talep bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nSizin için ne zaman uygun olur?`,
+  },
+};
+const LANGS = ['ru', 'en', 'zh', 'tr'];
+function leadLang(fd, request) {
+  const l = String(fd.get('lang') || '').toLowerCase().slice(0, 2);
+  if (LANGS.includes(l)) return l;
+  const m = (request.headers.get('referer') || '').match(/^https?:\/\/[^/]+\/(en|zh|tr)\//);
+  return m ? m[1] : 'ru';
+}
+// Номер в международном виде, только цифры: «+381 61 …» → 38161…, «061 …» → 38161… (Сербия), «8 917 …» → 7917…
+function waNumber(phone) {
+  let d = String(phone || '').replace(/[^\d+]/g, '');
+  const plus = d.startsWith('+');
+  d = d.replace(/\D/g, '');
+  if (!plus) {
+    if (d.startsWith('00')) d = d.slice(2);
+    else if (/^0[1-9]/.test(d)) d = '381' + d.slice(1);
+    else if (/^8[3489]\d{9}$/.test(d)) d = '7' + d.slice(1);
+  }
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+const autoreplyOn = (env) => String(env.AUTOREPLY || '').toLowerCase() === 'on' && env.GREEN_ID && env.GREEN_TOKEN;
+async function greenCall(env, method, body) {
+  const base = String(env.GREEN_API_URL || `https://${String(env.GREEN_ID).slice(0, 4)}.api.greenapi.com`).replace(/\/+$/, '');
+  const r = await fetch(`${base}/waInstance${env.GREEN_ID}/${method}/${env.GREEN_TOKEN}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || `GREEN-API ${r.status}`);
+  return j;
+}
+// Возвращает строку для отчёта в Telegram: что стало с автоответом
+async function autoreply(env, { kind, name, phone, lang }) {
+  const texts = AUTOREPLY_TEXT[kind];
+  if (!texts) return '';
+  const num = waNumber(phone);
+  if (!num) return '⚠️ Автоответ не отправлен: не понял номер телефона.';
+  // один автоответ на номер в сутки, даже если клиент отправил несколько заявок
+  const key = new Request(`https://autoreply.local/${num}`);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  if (cache && await cache.match(key)) return 'ℹ️ Автоответ этому номеру уже уходил сегодня.';
+  try {
+    const chk = await greenCall(env, 'checkWhatsapp', { phoneNumber: Number(num) });
+    if (chk.existsWhatsapp === false) return `⚠️ Автоответ не отправлен: у номера +${num} нет WhatsApp. Свяжитесь с клиентом сами.`;
+    const first = String(name || '').trim().split(/\s+/)[0].slice(0, 40) || name;
+    await greenCall(env, 'sendMessage', { chatId: `${num}@c.us`, message: texts[lang](first) });
+    if (cache) await cache.put(key, new Response('1', { headers: { 'cache-control': 'max-age=86400' } }));
+    return `✅ Автоответ отправлен в WhatsApp на +${num} (${lang}).`;
+  } catch (e) {
+    return `⚠️ Автоответ не отправлен: ${e.message}. Свяжитесь с клиентом сами.`;
+  }
+}
+
 // Заявки клиентов: запись на просмотр и подбор. Уходят в TG_LEADS (например, личный чат @rentch_service), иначе в TG_CHAT.
 async function lead(request, env, ctx) {
   if (request.method !== 'POST') return json({ error: 'Метод не поддерживается' }, 405);
@@ -100,7 +170,22 @@ async function lead(request, env, ctx) {
     wish: viewing ? '' : g('wish'), title: viewing ? [g('title'), g('price')].filter(Boolean).join(', ') : service ? g('service') : '',
     url: g('url'),
   });
-  if (!env.TG_TOKEN || !chat) return json({ ok: true });
+  // автоответ клиенту: в фоне, после заявки агенту, чтобы форма не ждала WhatsApp
+  const replyKind = viewing ? 'viewing' : service ? '' : 'podbor';
+  const startAutoreply = () => {
+    if (!autoreplyOn(env) || !replyKind) return;
+    const p = autoreply(env, { kind: replyKind, name: g('name'), phone: g('phone'), lang: leadLang(fd, request) })
+      .then((note) => {
+        if (!note || !env.TG_TOKEN || !chat) return;
+        const m = new FormData();
+        m.append('chat_id', chat);
+        m.append('text', `${note}\nКлиент: ${g('name')}, ${g('phone')}`);
+        return tg(env, 'sendMessage', m);
+      })
+      .catch(() => {});
+    if (ctx?.waitUntil) ctx.waitUntil(p);
+  };
+  if (!env.TG_TOKEN || !chat) { startAutoreply(); return json({ ok: true }); }
   try {
     const m = new FormData();
     m.append('chat_id', chat);
@@ -109,8 +194,10 @@ async function lead(request, env, ctx) {
     m.append('link_preview_options', JSON.stringify({ is_disabled: !viewing }));
     await tg(env, 'sendMessage', m);
   } catch (e) {
+    startAutoreply();
     return json({ error: 'сервер не смог передать заявку' }, 502);
   }
+  startAutoreply();
   return json({ ok: true });
 }
 
