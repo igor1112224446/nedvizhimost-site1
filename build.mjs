@@ -10,18 +10,10 @@ import { GUIDES, GUIDE_SOURCES } from './guides.mjs';
 import { makeTranslator, enListing } from './i18n.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
-// Язык сборки: русская версия в dist/, переводы (SITE_LANG=en, zh, tr) в dist/en/, dist/zh/, dist/tr/ с теми же адресами страниц.
-// EN здесь значит «перевод» (любой язык, кроме русского): так страницы переводятся одинаково, через i18n.mjs.
-const LANGS = ['ru', 'en', 'zh', 'tr'];
-const LANG = LANGS.includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'ru';
-const EN = LANG !== 'ru';
-// Код языка для html lang и hreflang: китайский — упрощённый (zh-Hans)
-const HL = { ru: 'ru', en: 'en', zh: 'zh-Hans', tr: 'tr' };
-const OG_LOCALE = { ru: 'ru_RU', en: 'en_US', zh: 'zh_CN', tr: 'tr_TR' };
-const LANG_LABEL = { ru: 'RU', en: 'EN', zh: '中文', tr: 'TR' };
-const PFX = EN ? `/${LANG}` : '';
-const langUrl = (lng, u) => (lng === 'ru' ? '' : `/${lng}`) + u;
-const OUT = EN ? path.join(ROOT, 'dist', LANG) : path.join(ROOT, 'dist');
+// Язык сборки: русская версия в dist/, английская (SITE_LANG=en) в dist/en/ с теми же адресами страниц
+const LANG = process.env.SITE_LANG === 'en' ? 'en' : 'ru';
+const EN = LANG === 'en';
+const OUT = EN ? path.join(ROOT, 'dist', 'en') : path.join(ROOT, 'dist');
 const read = (p, d) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')); } catch (e) { return d; } };
 
 const SITE = {
@@ -236,8 +228,8 @@ const NEW_SINCE = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
 
 // ---------- помощники ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// В переводах адреса страниц начинаются с /en, /zh или /tr, а фото и файлы оформления общие
-const abs = (p) => (SITE.url ? SITE.url : '') + (EN && /^\//.test(p) && !/^\/(assets|photos)\//.test(p) ? PFX : '') + p;
+// В английской версии адреса страниц начинаются с /en, а фото и файлы оформления общие
+const abs = (p) => (SITE.url ? SITE.url : '') + (EN && /^\//.test(p) && !/^\/(assets|photos)\//.test(p) ? '/en' : '') + p;
 const nb = (n) => Number(n).toLocaleString('ru-RU').replace(/[,\s\u202f]/g, '\u00a0');
 const money = (n) => (n ? `${nb(n)}\u00a0€` : 'Цена по запросу');
 // Цена в разметке: евро в атрибуте, скрипт пересчитывает в выбранную валюту
@@ -324,7 +316,7 @@ const ICON = {
 const logoMark = (inv = false) => `<a class="logo${inv ? ' logo-inv' : ''}" href="/" aria-label="${esc(BRAND)}, на главную">
   <img class="logo-ico logo-ico-dark" src="/assets/maxis-icon-navy.png" alt="" width="40" height="40">
   <img class="logo-ico logo-ico-light" src="/assets/maxis-icon-white.png" alt="" width="40" height="40">
-  <span class="logo-txt"><span class="logo-name" lang="en">${esc(BRAND)}</span><span class="logo-sub">Агентство недвижимости</span></span>
+  <span class="logo-txt"><span class="logo-name">${esc(BRAND)}</span><span class="logo-sub">Агентство недвижимости</span></span>
 </a>`;
 
 const T = EN ? makeTranslator(ROOT) : null;
@@ -410,12 +402,12 @@ document.addEventListener('submit',function(){goal('lead_form')},true)})();</scr
 }
 
 // ---------- каркас страницы ----------
-// ruOnly: страница есть только на русском (гайды) — без hreflang на переводы, переключатель языка ведёт на главную перевода
+// ruOnly: страница есть только на русском (гайды) — без hreflang на /en/, переключатель языка ведёт на главную /en/
 function page({ title, desc, url, image, jsonld = [], body, nav, head = '', overlay = false, ruOnly = false, ogType = 'website' }) {
   const canonical = abs(url);
   const link = (key, href, label) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
-<html lang="${HL[LANG]}" data-rates='${JSON.stringify({ EUR: 1, RSD: RATES.RSD, RUB: RATES.RUB })}'>
+<html lang="${LANG}" data-rates='${JSON.stringify({ EUR: 1, RSD: RATES.RSD, RUB: RATES.RUB })}'>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -423,8 +415,9 @@ function page({ title, desc, url, image, jsonld = [], body, nav, head = '', over
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="${ogType}">
-<meta property="og:locale" content="${OG_LOCALE[LANG]}">
-${url && !ruOnly ? `${LANGS.map((lng) => `<link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, url))}">`).join('\n')}
+<meta property="og:locale" content="${EN ? 'en_US' : 'ru_RU'}">
+${url && !ruOnly ? `<link rel="alternate" hreflang="ru" href="${esc(SITE.url + url)}">
+<link rel="alternate" hreflang="en" href="${esc(SITE.url + '/en' + url)}">
 <link rel="alternate" hreflang="x-default" href="${esc(SITE.url + url)}">` : ''}
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -461,10 +454,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
         <button type="button" data-cur="RSD" aria-pressed="false">дин</button>
         <button type="button" data-cur="RUB" aria-pressed="false">₽</button>
       </div>
-      <details class="lang-dd">
-        <summary class="lang-sw" aria-label="Language">${LANG_LABEL[LANG]}</summary>
-        <div class="lang-menu">${LANGS.map((lng) => `<a href="${esc(SITE.url + langUrl(lng, ruOnly && lng !== 'ru' ? '/' : (url || '/')))}" hreflang="${HL[lng]}" lang="${HL[lng]}"${lng === LANG ? ' aria-current="true"' : ''}>${LANG_LABEL[lng]}</a>`).join('')}</div>
-      </details>
+      <a class="lang-sw" href="${esc(SITE.url + (EN ? '' : '/en') + (ruOnly ? '/' : (url || '/')))}" hreflang="${EN ? 'ru' : 'en'}" lang="${EN ? 'ru' : 'en'}" title="${EN ? 'Русская версия' : 'English version'}">${EN ? 'RU' : 'EN'}</a>
       <a class="fav-link" href="/izbrannoe/" aria-label="Избранное">${ICON.heart}<span data-fav-count hidden></span></a>
       ${SITE.phone ? `<a class="hdr-phone" href="${esc(telHref)}">${esc(SITE.phone)}</a>` : ''}
       <a class="icon-btn" href="https://t.me/${esc(SITE.tg)}" rel="noopener" aria-label="Telegram">${ICON.tg}</a>
@@ -697,7 +687,7 @@ if (!EN) {
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
   if (fs.existsSync(path.join(ROOT, 'photos'))) fs.cpSync(path.join(ROOT, 'photos'), path.join(OUT, 'photos'), { recursive: true });
 }
-write('data/lite.json', JSON.stringify(EN ? LITE.map((d) => ({ ...d, u: PFX + d.u, t: T.str(d.t), rl: T.str(d.rl), fl: d.fl ? T.str(d.fl) : d.fl })) : LITE));
+write('data/lite.json', JSON.stringify(EN ? LITE.map((d) => ({ ...d, u: '/en' + d.u, t: T.str(d.t), rl: T.str(d.rl), fl: d.fl ? T.str(d.fl) : d.fl })) : LITE));
 
 const sitemap = [];
 const addUrl = (url, lastmod, ruOnly = false) => sitemap.push({ url, lastmod: lastmod || TODAY, ruOnly });
@@ -915,13 +905,7 @@ for (const l of LISTINGS) {
   const photos = Array.from({ length: l.photos || 0 }, (_, i) => photo(l, i + 1));
   const similar = LISTINGS.filter((x) => x.id !== l.id && x.deal === l.deal && (l.districtSlug ? x.districtSlug === l.districtSlug : x.city === l.city)).slice(0, 3);
   const more = similar.length < 3 ? LISTINGS.filter((x) => x.id !== l.id && x.deal === l.deal && !similar.includes(x)).slice(0, 3 - similar.length) : [];
-  const house = l.type === 'house';
-  const waText = encodeURIComponent({
-    ru: `Здравствуйте. Меня интересует ${house ? 'этот дом' : 'эта квартира'}: ${abs(url)}`,
-    en: `Hello! I am interested in this ${house ? 'house' : 'apartment'}: ${abs(url)}`,
-    zh: `您好！我对这${house ? '栋房屋' : '套公寓'}感兴趣：${abs(url)}`,
-    tr: `Merhaba! Bu ${house ? 'evle' : 'daireyle'} ilgileniyorum: ${abs(url)}`,
-  }[LANG]);
+  const waText = encodeURIComponent(EN ? `Hello! I am interested in this ${l.type === 'house' ? 'house' : 'apartment'}: ${abs(url)}` : `Здравствуйте. Меня интересует ${l.type === 'house' ? 'этот дом' : 'эта квартира'}: ${abs(url)}`);
   const tgHref = `https://t.me/${SITE.tg}?text=${waText}`;
   const keyFacts = [
     l.area ? ['Площадь', `${l.area}\u00a0м²`] : null,
@@ -1397,17 +1381,18 @@ write('404.html', page({
   body: `<section class="page-head"><div class="wrap"><h1>Такой страницы нет</h1><p class="page-lead">Возможно, объект уже сдан или продан. Посмотрите <a href="/arenda/">аренду</a> или <a href="/prodazha/">покупку</a>.</p></div></section>`,
 }));
 if (EN) {
-  // сборка перевода пишет только страницы и свой lite.json; общие файлы пишет русская
-  console.log(`${LANG}: ${LISTINGS.length} объектов, папка dist/${LANG}/`);
+  // английская сборка пишет только страницы и свой lite.json; общие файлы пишет русская
+  console.log(`English: ${LISTINGS.length} объектов, папка dist/en/`);
   T.report();
   process.exit(0);
 }
-// Карта сайта: каждая страница на всех языках, с указанием альтернативных версий (hreflang)
-const alt = (u) => LANGS.map((lng) => `<xhtml:link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, u.url))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE.url + u.url)}"/>`;
+// Карта сайта: каждая страница в двух языках, с указанием альтернативной версии (hreflang)
+const alt = (u) => `<xhtml:link rel="alternate" hreflang="ru" href="${esc(SITE.url + u.url)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(SITE.url + '/en' + u.url)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE.url + u.url)}"/>`;
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${sitemap.flatMap((u) => (u.ruOnly ? [`<url><loc>${esc(SITE.url + u.url)}</loc><lastmod>${esc(u.lastmod)}</lastmod></url>`] : [
-    ...LANGS.map((lng) => `<url><loc>${esc(SITE.url + langUrl(lng, u.url))}</loc><lastmod>${esc(u.lastmod)}</lastmod>${alt(u)}</url>`),
+    `<url><loc>${esc(SITE.url + u.url)}</loc><lastmod>${esc(u.lastmod)}</lastmod>${alt(u)}</url>`,
+    `<url><loc>${esc(SITE.url + '/en' + u.url)}</loc><lastmod>${esc(u.lastmod)}</lastmod>${alt(u)}</url>`,
   ])).join('\n')}
 </urlset>
 `);
@@ -1449,13 +1434,3 @@ ${['rent', 'sale'].flatMap((k) => districtsOf(byDeal[k]).map((d) => `- [${k === 
 write('_headers', `/assets/*\n  Cache-Control: public, max-age=300\n/photos/*\n  Cache-Control: public, max-age=2592000\n`);
 
 console.log(`Готово: ${LISTINGS.length} объектов, ${sitemap.length} страниц в sitemap, папка dist/`);
-
-// Переводы собираются сразу после русской версии (её сборка очищает dist/ целиком).
-// Так все языки появляются при любой команде сборки в Cloudflare, даже если там прописано только «node build.mjs».
-// Отключить: BUILD_LANGS=0. Повторная сборка того же языка после этого безвредна.
-if (!process.env.SITE_LANG && process.env.BUILD_LANGS !== '0') {
-  const { execFileSync } = await import('node:child_process');
-  for (const lng of LANGS.filter((x) => x !== 'ru')) {
-    execFileSync(process.execPath, [path.join(ROOT, 'build.mjs')], { env: { ...process.env, SITE_LANG: lng }, stdio: 'inherit' });
-  }
-}

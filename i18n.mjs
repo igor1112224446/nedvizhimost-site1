@@ -4,16 +4,13 @@
 // Новые фразы, которых нет в словаре, сборка печатает в конце: их нужно добавить в i18n/en.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { makePack } from './i18n-langs.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
-// Язык перевода: en (по умолчанию), zh (китайский упрощённый) или tr (турецкий); таблицы zh и tr — в i18n-langs.mjs
-export const LANG = ['zh', 'tr'].includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'en';
 const CYR = /[А-Яа-яЁё]/;
 const norm = (s) => String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // ---------- места ----------
-const DISTRICTS_EN = {
+const DISTRICTS = {
   'Бараево': 'Barajevo', 'Вождовац': 'Voždovac', 'Врачар': 'Vračar', 'Гроцка': 'Grocka', 'Звездара': 'Zvezdara', 'Земун': 'Zemun',
   'Лазаревац': 'Lazarevac', 'Младеновац': 'Mladenovac', 'Новый Белград': 'New Belgrade', 'Обреновац': 'Obrenovac', 'Палилула': 'Palilula',
   'Раковица': 'Rakovica', 'Савски-Венац': 'Savski Venac', 'Сопот': 'Sopot', 'Старый город': 'Stari Grad', 'Сурчин': 'Surčin', 'Чукарица': 'Čukarica',
@@ -43,7 +40,7 @@ export const place = (s) => {
 };
 
 // ---------- характеристики объектов ----------
-const VALUES_EN = {
+const VALUES = {
   // отопление
   'центральное': 'central heating', 'автономное': 'individual heating', 'аккумуляционные печи': 'storage heaters', 'тёплый пол': 'underfloor heating',
   'тепловой насос': 'heat pump', 'газовое': 'gas heating', 'норвежские радиаторы': 'electric panel heaters', 'мраморные радиаторы': 'marble heaters',
@@ -79,12 +76,12 @@ function floorEn(v) {
 const value = (v) => {
   const t = norm(v);
   if (VALUES[t]) return VALUES[t];
-  const f = floorX(t);
+  const f = floorEn(t);
   if (f) return f;
   if (t.includes(' + ')) return t.split(' + ').map(value).join(' + ');
-  if (t.includes(', ')) { const parts = t.split(', ').map((x) => VALUES[x]); if (parts.every(Boolean)) return parts.join(PK ? PK.sep : ', '); }
+  if (t.includes(', ')) { const parts = t.split(', ').map((x) => VALUES[x]); if (parts.every(Boolean)) return parts.join(', '); }
   let m = t.match(/^около (\d[\d ]*) € в месяц$/);
-  if (m) return PK ? PK.about(m[1]) : `about ${m[1]} € per month`;
+  if (m) return `about ${m[1]} € per month`;
   return null;
 };
 
@@ -110,14 +107,14 @@ const MISSES = new Map();
 function dict() {
   if (!DICT) {
     DICT = {};
-    try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', `${LANG}.json`), 'utf8')))) DICT[norm(k)] = v; } catch (e) { /* пустой словарь */ }
+    try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'en.json'), 'utf8')))) DICT[norm(k)] = v; } catch (e) { /* пустой словарь */ }
   }
   return DICT;
 }
 const NUM = '(\\d[\\d\\s.,]*)';
 const plEn = (n, w) => `${n} ${w}${String(n).trim() === '1' ? '' : 's'}`;
 // Шаблонные фразы с числами и названиями мест
-const RULES_EN = [
+const RULES = [
   [new RegExp(`^${NUM}\\s*(объект|объекта|объектов)$`), (m) => plEn(m[1].trim(), 'listing')],
   [new RegExp(`^${NUM}\\s*м²$`), (m) => `${m[1].trim()} m²`],
   [new RegExp(`^${NUM}\\s*комн\\.$`), (m) => `${m[1].trim()} rooms`],
@@ -132,7 +129,7 @@ const RULES_EN = [
   [/^(\d+) фото$/, (m) => plEn(m[1], 'photo')],
 ];
 // Части фраз внутри строк, где остальное уже переведено (заголовки карточек, подписи фото и т.п.)
-const FRAGS_EN = [
+const FRAGS = [
   [/(\d)\s*м²/g, '$1 m²'], [/\/м²/g, '/m²'], [/ м²/g, ' m²'],
   [/,? фото (\d+)/g, ', photo $1'], [/^\+(\d+) фото$/, '+$1 photos'],
   [/ в аренду,/g, ' for rent,'], [/ на продажу,/g, ' for sale,'], [/ в аренду$/g, ' for rent'], [/ на продажу$/g, ' for sale'],
@@ -142,7 +139,7 @@ const FRAGS_EN = [
 ];
 const MONTHS = { января: 'January', февраля: 'February', марта: 'March', апреля: 'April', мая: 'May', июня: 'June', июля: 'July', августа: 'August', сентября: 'September', октября: 'October', ноября: 'November', декабря: 'December' };
 const dateEn = (s) => s.replace(/(\d+) ([а-я]+) (\d{4})/g, (m, d, mo, y) => (MONTHS[mo] ? `${MONTHS[mo]} ${d}, ${y}` : m));
-const COMPLEX_EN = [
+const COMPLEX = [
   [/^Квартиры и дома (на продажу|в аренду) в районе (.+?), Белград\.\s*(\d+) объект\S*,?\s*(?:цены от\s*(.*?)\.?)?$/, (m) => `Apartments and houses ${m[1] === 'в аренду' ? 'for rent' : 'for sale'} in ${place(m[2])}, Belgrade. ${plEn(m[3], 'listing')}${m[4] ? `, prices from ${m[4]}.` : ''}`],
   [/^Опубликовано на сайте (.+?)(?:, обновлено (.+))?$/, (m) => `Listed on ${dateEn(m[1])}${m[2] ? `, updated ${dateEn(m[2])}` : ''}`],
   [/^(.+?)\s+(\d+) объект\S*, цены от (.+?)\.?$/, (m) => { const lead = tr(m[1]); return lead && `${lead} ${plEn(m[2], 'listing')}, prices from ${m[3]}.`; }],
@@ -162,7 +159,7 @@ const COMPLEX_EN = [
   [/^(.+), на главную$/, (m) => `${m[1]}, home page`],
   [/^Посредник: (.+), номер в Реестре посредников (\d+)\.$/, (m) => `Broker: ${m[1]}, Register of Brokers no. ${m[2]}.`],
 ];
-const PLACE_RULES_EN = [
+const PLACE_RULES = [
   [/^О районе (.+)$/, (p) => `About ${p}`],
   [/^Ещё в районе (.+)$/, (p) => `More in ${p}`],
   [/^Аренда квартир в районе (.+)$/, (p) => `Apartments for rent in ${p}`],
@@ -170,16 +167,6 @@ const PLACE_RULES_EN = [
   [/^Продажа квартир и домов в районе (.+)$/, (p) => `Apartments and houses for sale in ${p}`],
   [/^Продажа квартир в районе (.+)$/, (p) => `Apartments for sale in ${p}`],
 ];
-// Таблицы выбранного языка: английские выше, китайские и турецкие из i18n-langs.mjs
-const PK = LANG === 'en' ? null : makePack(LANG, { place: (s) => place(s), tr: (s) => tr(s), value: (v) => value(v), norm, CYR });
-const DISTRICTS = PK ? PK.DISTRICTS : DISTRICTS_EN;
-const VALUES = PK ? PK.VALUES : VALUES_EN;
-const RULES = PK ? PK.RULES : RULES_EN;
-const FRAGS = PK ? PK.FRAGS : FRAGS_EN;
-const COMPLEX = PK ? PK.COMPLEX : COMPLEX_EN;
-const PLACE_RULES = PK ? PK.PLACE_RULES : PLACE_RULES_EN;
-const floorX = (v) => (PK ? PK.floor(v) : floorEn(v));
-const kindX = (k) => (PK ? PK.kind(k) : kindEn(k));
 function tr(s) {
   const t = norm(s);
   if (!t || !CYR.test(t)) return t;
@@ -187,7 +174,7 @@ function tr(s) {
   if (D[t] != null) return D[t];
   const v = value(t);
   if (v) return v;
-  const k = kindX(t);
+  const k = kindEn(t);
   if (k) return capF(k);
   if (DISTRICTS[t]) return DISTRICTS[t];
   for (const [re, fn] of RULES) { const m = t.match(re); if (m) { const r = fn(m); if (r && !CYR.test(r)) return r; } }
@@ -214,7 +201,6 @@ export function str(s, where = '') {
 const KNOWN_PLACES = new Set(); // названия мест из объектов: только их можно транслитерировать без словаря
 export function enListing(l) {
   for (const x of [l.district, l.location, l.street, l.city]) if (x) KNOWN_PLACES.add(norm(x));
-  if (PK) return PK.listing(l, { kind: kindX, value, place, VALUES, capF });
   const sale = l.deal === 'sale';
   const kind = kindEn(l.kind) || (l.type === 'house' ? 'house' : 'apartment');
   const district = place(l.district);
@@ -245,14 +231,14 @@ export function enListing(l) {
 // ---------- перевод готовой страницы ----------
 function links(html) {
   return html.replace(/(\s(?:href|action))="\/([^"]*)"/g, (all, attr, rest) => {
-    if (/^(assets|photos|api|en|zh|tr|data)(\/|$)/.test(rest) || rest.startsWith('/')) return all;
-    return `${attr}="/${LANG}/${rest}"`;
+    if (/^(assets|photos|api|en|data)(\/|$)/.test(rest) || rest.startsWith('/')) return all;
+    return `${attr}="/en/${rest}"`;
   });
 }
 function jsonLd(html) {
   return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (all, a, body, b) => {
     try {
-      const walk = (v) => (typeof v === 'string' ? (CYR.test(v) ? str(v, 'json') : v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'inLanguage' ? (PK ? PK.code : 'en') : walk(x)])) : v);
+      const walk = (v) => (typeof v === 'string' ? (CYR.test(v) ? str(v, 'json') : v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'inLanguage' ? 'en' : walk(x)])) : v);
       return a + JSON.stringify(walk(JSON.parse(body))).replace(/</g, '\\u003c') + b;
     } catch (e) { return all; }
   });
@@ -262,7 +248,6 @@ const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&
 const escA = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escT = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const SR_PLACES = [['新贝尔格莱德', 'Novi Beograd'], ['诺维萨德', 'Novi Sad'], ['市中心', 'Centar'], ['贝尔格莱德', 'Beograd'], ['New Belgrade', 'Novi Beograd'], ['Yeni Belgrad', 'Novi Beograd'], ['Belgrade', 'Beograd'], ['Belgrad', 'Beograd']];
 export function makeTranslator() {
   return {
     str,
@@ -277,8 +262,6 @@ export function makeTranslator() {
         return `>${lead}${escT(str(unesc(txt)))}${trail}<`;
       });
       h = h.replace(/\u0000(\d+)\u0000/g, (m, i) => keep[+i]);
-      // Сербская строка закона о посредниках (lang="sr"): названия города по-сербски, а не на языке страницы
-      h = h.replace(/(<p class="obj-legal" lang="sr">)([\s\S]*?)(<\/p>)/g, (all, a, body, b) => a + SR_PLACES.reduce((t, [x, y]) => t.split(x).join(y), body) + b);
       return links(h);
     },
     report() {
