@@ -12,7 +12,7 @@ import { makeTranslator, enListing } from './i18n.mjs';
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 // Язык сборки: русская версия в dist/, переводы (SITE_LANG=en, zh, tr) в dist/en/, dist/zh/, dist/tr/ с теми же адресами страниц.
 // EN здесь значит «перевод» (любой язык, кроме русского): так страницы переводятся одинаково, через i18n.mjs.
-const LANGS = ['ru', 'en', 'zh', 'tr'];
+const LANGS = ['ru', 'en'];
 const LANG = LANGS.includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'ru';
 const EN = LANG !== 'ru';
 // Код языка для html lang и hreflang: китайский — упрощённый (zh-Hans)
