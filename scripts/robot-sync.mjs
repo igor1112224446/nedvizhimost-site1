@@ -14,7 +14,7 @@ const ROBOT_URL = String(process.env.ROBOT_URL || '').replace(/\/+$/, '');
 const ROBOT_KEY = String(process.env.ROBOT_KEY || '');
 const MAX_PHOTOS = Number(process.env.MAX_PHOTOS || 8);
 const MAX_NEW = Number(process.env.MAX_NEW || 60); // за один запуск, чтобы не раздувать коммит
-// Cloudflare (бесплатный план) принимает сайт до 20 000 файлов. Считаем фото + по 2 страницы на объект (рус. и англ.)
+// Cloudflare (бесплатный план) принимает сайт до 20 000 файлов. Считаем фото + по 4 страницы на объект (рус., англ., кит. и тур.)
 // + около 150 прочих файлов и не добавляем объекты сверх FILE_LIMIT, чтобы сборка сайта не сломалась.
 const FILE_LIMIT = Number(process.env.FILE_LIMIT || 19500);
 const DRY = process.env.DRY_RUN === '1';
@@ -178,7 +178,7 @@ function photoFiles() {
 async function main() {
   if (!ROBOT_URL || !ROBOT_KEY) throw new Error('Нужны переменные ROBOT_URL и ROBOT_KEY');
   const listings = readJson(FILE_LISTINGS, []);
-  let files = photoFiles() + 2 * listings.length + 150;
+  let files = photoFiles() + 4 * listings.length + 150;
   let full = false;
   const known = new Set(listings.map((l) => l.id));
   const state = readJson(FILE_STATE, { after: 0 });
