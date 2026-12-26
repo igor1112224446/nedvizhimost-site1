@@ -1,34 +1,10 @@
-// Пробный скрипт: можно ли из GitHub Actions понять, что объект снят у источника (адреса строим по id).
-import fs from 'node:fs';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const listings = JSON.parse(fs.readFileSync('data/listings.json', 'utf8'));
-function urlOf(l) {
-  const [p, ...rest] = l.id.split('-'); const sid = rest.join('-'); const rent = l.deal === 'rent';
-  if (p === 'kp') return `https://www.kupujemprodajem.com/nekretnine-${rent ? 'izdavanje' : 'prodaja'}/stanovi/x/oglas/${sid}`;
-  if (p === 'fz') return `https://www.4zida.rs/${rent ? 'izdavanje' : 'prodaja'}-stanova/x/x/${sid}`;
-  if (p === 'ho') return `https://www.halooglasi.com/nekretnine/${rent ? 'izdavanje' : 'prodaja'}-stanova/x/${sid}`;
-  if (p === 'og') return `https://www.oglasi.rs/oglas/${sid}/x`;
-  return '';
-}
-const fake = [{ id: 'kp-100000001', deal: 'rent' }, { id: 'kp-100000002', deal: 'sale' }, { id: 'fz-000000000000000000000001', deal: 'sale' }, { id: 'ho-5400000000001', deal: 'rent' }, { id: 'og-03-1000001', deal: 'rent' }];
-const sample = [...fake.map((x) => ({ ...x, added: 'FAKE' }))];
-for (const p of ['kp', 'fz', 'ho', 'og']) {
-  const all = listings.filter((l) => l.id.startsWith(p + '-')).sort((a, b) => (a.added < b.added ? -1 : 1));
-  sample.push(...all.slice(0, 10), ...all.slice(-4));
-}
-const MARKS = ['ne postoji', 'nije pronađen', 'istekao', 'neaktiv', 'uklonjen', 'obrisan', 'prodat', 'izdat', 'deaktiv', 'not found', '404', 'captcha', 'blocked', 'cf-chl', 'Just a moment', 'Access Denied', 'nije dostupan', 'više nije', 'arhiv'];
-for (const l of sample) {
-  const url = urlOf(l); if (!url) continue;
-  let line;
-  try {
-    const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'sr,en;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
-    const t = await r.text();
-    const title = (t.match(/<title[^>]*>([^<]{0,140})/i) || [])[1] || '';
-    const lt = t.toLowerCase();
-    const marks = MARKS.filter((m) => lt.includes(m.toLowerCase()));
-    line = `${r.status} ${r.redirected ? 'REDIR ' + r.url : ''} len=${t.length} title="${title.trim().replace(/\s+/g, ' ')}" marks=[${marks.join('|')}]`;
-  } catch (e) { line = 'ERR ' + (e.cause?.code || e.name || e.message); }
-  console.log(`${l.id} ${l.deal} added=${l.added}\n   -> ${line}`);
-  await sleep(1200);
+for (const [deal, sid] of [['sale', '6ac89ed57c2d1e8c4f056dab'], ['rent', '6b281634d1ff323b340125d5'], ['sale', '6b2beec31fd43665310a5c27'], ['sale', '000000000000000000000001']]) {
+  const r = await fetch(`https://www.4zida.rs/${deal === 'rent' ? 'izdavanje' : 'prodaja'}-stanova/x/x/${sid}`, { headers: { 'user-agent': UA, accept: 'text/html' } });
+  const t = await r.text();
+  const out = [];
+  let i = -1; while ((i = t.indexOf(sid, i + 1)) >= 0 && out.length < 4) out.push(t.slice(Math.max(0, i - 120), i + 60).replace(/\s+/g, ' '));
+  console.log('==', sid, r.status, r.url, 'len', t.length, 'not-found:', t.includes('not-found'), 'redirection:', t.includes('redirection'), 'og:title:', (t.match(/property="og:title" content="([^"]{0,80})/) || [])[1]);
+  for (const o of out) console.log('   …', o);
+  const nf = t.indexOf('not-found'); if (nf >= 0) console.log('   NF…', t.slice(Math.max(0, nf - 150), nf + 50).replace(/\s+/g, ' '));
 }

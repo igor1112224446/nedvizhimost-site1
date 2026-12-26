@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/check-sources.mjs
+      - run: node scripts/probe-gone.mjs
         env:
           DRY_RUN: "1"
           VERBOSE: "1"
