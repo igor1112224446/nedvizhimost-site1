@@ -9,11 +9,11 @@ const listings = JSON.parse(fs.readFileSync('data/listings.json', 'utf8'));
 const site = new Map(listings.map((l) => [l.id, l]));
 const map = new Map();
 const itemKeys = new Set(); const listingKeys = new Set(); const statusVals = {};
-let after = 0; let rows = 0;
+let after = Number(process.env.AFTER || 1); let rows = 0;
 for (let page = 0; page < 400; page++) {
   const u = new URL(ROBOT_URL + '/export'); u.searchParams.set('key', ROBOT_KEY); u.searchParams.set('after', String(after)); u.searchParams.set('limit', '50');
   const r = await fetch(u); if (!r.ok) { console.log('export status', r.status); break; }
-  const d = await r.json(); const items = d.items || []; if (!items.length) break;
+  const raw = await r.text(); let d = {}; try { d = JSON.parse(raw); } catch {} const items = d.items || []; if (!items.length) { console.log('empty page', page, 'after', after, 'keys', Object.keys(d).join(','), 'raw', raw.slice(0, 300).replace(ROBOT_KEY, '***')); break; }
   for (const it of items) {
     rows++; Object.keys(it).forEach((k) => itemKeys.add(k)); const l = it.listing || {}; Object.keys(l).forEach((k) => listingKeys.add(k));
     for (const k of ['status', 'state', 'active', 'removed', 'gone', 'lastSeen', 'seenAt']) { const v = it[k] ?? l[k]; if (v !== undefined) { const kk = k + '=' + (typeof v === 'number' && v > 1e9 ? 'ts' : String(v)); statusVals[kk] = (statusVals[kk] || 0) + 1; } }
