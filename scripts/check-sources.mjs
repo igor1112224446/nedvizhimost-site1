@@ -4,7 +4,7 @@
 //   DRY_RUN=1 — только показать, что было бы убрано, ничего не менять.
 //
 // Как проверяется (адрес объявления строится по номеру в id объекта):
-//   fz- 4zida.rs       — напрямую; снятое объявление 4zida отдаёт пустой страницей с переходом «not-found».
+//   fz- 4zida.rs       — напрямую; на снятое объявление 4zida отвечает заглушкой с переходом ?redirection=not-found.
 //   og- oglasi.rs      — напрямую; живое открывается по своему адресу /oglas/<номер>/…, снятое уводит в раздел.
 //   ho- Halo Oglasi, kp- KupujemProdajem — эти сайты не пускают серверы GitHub, поэтому через сайт:
 //        <SITE_URL>/api/src-check (worker.js открывает объявление из сети Cloudflare).
@@ -53,7 +53,8 @@ const CHECK = {
     if (r.status !== 200 || challenge(t)) return { state: 'unknown', why: `HTTP ${r.status}` };
     const title = titleOf(t);
     if (title && t.includes(sid)) return { state: 'live', why: title };
-    if (!title && !t.includes(sid)) return { state: 'gone', why: 'пустая страница 4zida (not-found)' };
+    // снятое: 4zida отдаёт страницу-заглушку с переходом на ?redirection=not-found («Traženi oglas ne postoji»)
+    if (!title && t.includes('redirection=not-found')) return { state: 'gone', why: '4zida: «Traženi oglas ne postoji»' };
     return { state: 'unknown', why: `title=${title ? 'есть' : 'нет'}, номер на странице=${t.includes(sid)}` };
   },
   async og(l, sid) {
