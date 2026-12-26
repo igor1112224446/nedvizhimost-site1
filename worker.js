@@ -90,6 +90,19 @@ const AUTOREPLY_TEXT = {
     zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德看房的申请。现在还需要吗？\n您什么时候方便看房？`,
     tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da bir daireyi görmek için talep bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nSizin için ne zaman uygun olur?`,
   },
+  // заявки по продаже: подбор квартиры для покупки и просмотр квартиры, которая продаётся
+  podbor_sale: {
+    ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на подбор квартиры для покупки в Белграде. Это для вас актуально?\nВ каком районе вы ищете? В каком бюджете?`,
+    en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to find an apartment to buy in Belgrade. Is it still relevant for you?\nWhich area are you looking in? What is your budget?`,
+    zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德寻找购买公寓的申请。现在还需要吗？\n您想在哪个区买房？预算是多少？`,
+    tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da satın almak için daire bulma talebi bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nHangi semtte arıyorsunuz? Bütçeniz ne kadar?`,
+  },
+  viewing_sale: {
+    ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на просмотр квартиры на продажу в Белграде. Это для вас актуально?\nКогда вам удобно посмотреть?`,
+    en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to view an apartment for sale in Belgrade. Is it still relevant for you?\nWhen would it suit you to see it?`,
+    zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德看一套出售公寓的申请。现在还需要吗？\n您什么时候方便看房？`,
+    tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da satılık bir daireyi görmek için talep bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nSizin için ne zaman uygun olur?`,
+  },
 };
 const LANGS = ['ru', 'en', 'zh', 'tr'];
 function leadLang(fd, request) {
@@ -157,23 +170,31 @@ async function lead(request, env, ctx) {
   const line = (k, v) => (v ? `<b>${esc(k)}:</b> ${esc(v)}` : '');
   const viewing = g('kind') === 'viewing';
   const service = g('kind') === 'service';
+  // продажа или аренда: из формы (поле deal), а у старых страниц просмотра — по адресу объекта
+  const deal = service ? '' : ['sale', 'rent'].includes(g('deal')) ? g('deal')
+    : viewing ? (/(^|[-/])(prodazha|prodaja)([-/]|$)/.test(g('url')) ? 'sale' : /(^|[-/])(arenda|izdavanje)([-/]|$)/.test(g('url')) ? 'rent' : '') : '';
+  const sale = deal === 'sale';
+  const dealTag = sale ? ' · 🏠 <b>Продажа</b>' : deal === 'rent' ? ' · 🔑 Аренда' : '';
   const text = [
-    viewing ? '📅 <b>Запись на просмотр</b>' : service ? '💼 <b>Заявка на консультацию</b>' : '🔎 <b>Заявка на подбор</b>',
+    (viewing ? '📅 <b>Запись на просмотр</b>' : service ? '💼 <b>Заявка на консультацию</b>' : '🔎 <b>Заявка на подбор</b>') + dealTag,
     service ? line('Услуга', g('service')) : '',
-    viewing ? line('Объект', [g('title'), g('price')].filter(Boolean).join(', ')) : line(service ? 'Комментарий' : 'Ищет', g('wish')),
+    viewing ? line('Объект', [g('title'), g('price')].filter(Boolean).join(', ')) : line(service ? 'Комментарий' : sale ? 'Хочет купить' : 'Ищет', g('wish')),
+    !viewing && !service ? line('Бюджет', g('budget')) : '',
     (viewing || service) && g('url') ? esc(g('url')) : '',
     line('Имя', g('name')),
     line('Телефон', g('phone')),
     line('Ответить в', g('via')),
   ].filter(Boolean).join('\n');
+  const dealWord = sale ? 'Продажа' : deal === 'rent' ? 'Аренда' : '';
   crmIngest(env, ctx, {
     kind: viewing ? 'viewing' : service ? 'service' : 'match',
-    name: g('name'), phone: g('phone'), via: g('via'),
-    wish: viewing ? '' : g('wish'), title: viewing ? [g('title'), g('price')].filter(Boolean).join(', ') : service ? g('service') : '',
+    name: g('name'), phone: g('phone'), via: g('via'), deal,
+    wish: viewing ? '' : [!service && dealWord, !service && g('budget') && `Бюджет: ${g('budget')}`, g('wish')].filter(Boolean).join('. '),
+    title: viewing ? [dealWord && `${dealWord}:`, [g('title'), g('price')].filter(Boolean).join(', ')].filter(Boolean).join(' ') : service ? g('service') : dealWord,
     url: g('url'),
   });
   // автоответ клиенту: в фоне, после заявки агенту, чтобы форма не ждала WhatsApp
-  const replyKind = viewing ? 'viewing' : service ? '' : 'podbor';
+  const replyKind = viewing ? (sale ? 'viewing_sale' : 'viewing') : service ? '' : sale ? 'podbor_sale' : 'podbor';
   const startAutoreply = () => {
     if (!autoreplyOn(env) || !replyKind) return;
     const p = autoreply(env, { kind: replyKind, name: g('name'), phone: g('phone'), lang: leadLang(fd, request) })

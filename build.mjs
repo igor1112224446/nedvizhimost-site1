@@ -578,18 +578,32 @@ const crumbsLd = (items) => ({
   itemListElement: items.map(([href, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(href) })),
 });
 
-// Форма подбора: собирает сообщение и открывает WhatsApp или Telegram
-function leadForm(title = 'Подберём жильё под ваш запрос за 15 минут') {
+// Форма подбора: заявка сразу уходит агенту (/api/lead). deal = 'sale' на страницах продаж: форма открывается на «Купить».
+// Подсказки для полей лежат в скрытых <span data-ph>: так их переводит сборка, а site.js подставляет нужную при переключении.
+function leadForm(title, deal = 'rent') {
+  const sale = deal === 'sale';
+  const h = title || (sale ? 'Подберём квартиру для покупки в Белграде' : 'Подберём жильё под ваш запрос за 15 минут');
+  const text = sale
+    ? 'Расскажите, что хотите купить: район, бюджет, сроки. Подберём варианты от собственников, проверим документы и сопроводим сделку до регистрации права собственности.'
+    : 'Расскажите, что ищете: район, бюджет, сроки. Пришлём подборку проверенных вариантов от собственников и ответим на вопросы о переезде.';
   return `<section class="lead" id="podbor">
   <div class="wrap lead-row">
     <div class="lead-text">
-      <h2>${esc(title)}</h2>
-      <p>Расскажите, что ищете: район, бюджет, сроки. Пришлём подборку проверенных вариантов от собственников и ответим на вопросы о переезде.</p>
+      <h2>${esc(h)}</h2>
+      <p>${esc(text)}</p>
     </div>
     <form class="lead-form" data-lead data-wa="${waDigits}" data-tg="${esc(SITE.tg)}">
+      <fieldset class="seg seg-deal">
+        <legend>Что нужно</legend>
+        <label><input type="radio" name="deal" value="rent"${sale ? '' : ' checked'}><span>Снять</span></label>
+        <label><input type="radio" name="deal" value="sale"${sale ? ' checked' : ''}><span>Купить</span></label>
+      </fieldset>
       <label class="fld"><span>Имя</span><input name="name" autocomplete="name" required></label>
       <label class="fld"><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
-      <label class="fld fld-wide"><span>Что ищете</span><input name="wish" placeholder="Например: 2 комнаты на Врачаре до 800 € в месяц"></label>
+      <label class="fld"><span>Бюджет</span><input name="budget" placeholder="${sale ? 'Например: до 150 000 €' : 'Например: до 800 € в месяц'}"></label>
+      <label class="fld"><span>Что ищете</span><input name="wish" placeholder="${sale ? 'Например: 2 комнаты на Врачаре, новостройка' : 'Например: 2 комнаты на Врачаре, с мебелью'}"></label>
+      <span hidden data-ph="rent-budget">Например: до 800 € в месяц</span><span hidden data-ph="sale-budget">Например: до 150 000 €</span>
+      <span hidden data-ph="rent-wish">Например: 2 комнаты на Врачаре, с мебелью</span><span hidden data-ph="sale-wish">Например: 2 комнаты на Врачаре, новостройка</span>
       <fieldset class="seg">
         <legend>Где ответить</legend>
         ${waDigits ? '<label><input type="radio" name="via" value="wa" checked><span>WhatsApp</span></label>' : ''}
@@ -847,7 +861,7 @@ function listPage({ url, h1, lead, list, items, nav, seo, showDistricts = true, 
 ${before}
 <section class="block block-tight"><div class="wrap">${list.length ? catalog(list, { showDistricts, dealSwitch }) : ''}</div></section>
 ${extra}
-${leadForm()}
+${leadForm('', seo === 'sale' ? 'sale' : 'rent')}
 ${seo ? seoText(seo) : ''}`;
   write(url.slice(1) + 'index.html', page({
     title: `${h1} — ${objects(list.length)} от собственников`,
@@ -990,7 +1004,7 @@ ${similar.length + more.length ? `<section class="block"><div class="wrap"><div 
     <h2 id="vw-title">Записаться на просмотр</h2>
     <p class="muted">${esc(heading(l))}, ${esc(placeLine(l))}. Перезвоним и согласуем время.</p>
     <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <input type="hidden" name="t0"><input type="hidden" name="kind" value="viewing">
+    <input type="hidden" name="t0"><input type="hidden" name="kind" value="viewing"><input type="hidden" name="deal" value="${l.deal}">
     <input type="hidden" name="title" value="${esc(heading(l))}, ${esc(placeLine(l))}"><input type="hidden" name="price" value="${esc(money(l.price))}${l.deal === 'rent' && l.price ? ' в месяц' : ''}"><input type="hidden" name="url" value="${esc(abs(url))}">
     <label class="fld"><span>Имя</span><input name="name" autocomplete="name" required></label>
     <label class="fld"><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+381 6… или +7 9…"></label>
@@ -1369,7 +1383,7 @@ ${leadForm()}`,
     ${SITE.phone || SITE.phone2 ? `<p class="panel-note">Телефон: ${phonesInline()}</p>` : ''}
   </div></aside>
 </div>
-${leadForm(g.cta.h)}
+${leadForm(g.cta.h, g.deal)}
 <section class="block"><div class="wrap"><div class="block-head"><h2>Другие гайды</h2><a class="link-arrow" href="/gidy/">Все гайды</a></div>${guideCards(g.slug)}</div></section>`;
     write(url.slice(1) + 'index.html', page({
       title: `${g.title} — ${BRAND}`,

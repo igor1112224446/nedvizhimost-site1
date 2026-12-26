@@ -605,6 +605,15 @@
   }
   $$('[data-lead]').forEach((form) => {
     const t0 = Date.now();
+    // «Снять / Купить»: подсказки в полях бюджета и пожеланий меняются под выбранную сделку
+    const dealOf = () => form.querySelector('input[name="deal"]:checked')?.value || 'rent';
+    const ph = (k) => form.querySelector(`[data-ph="${k}"]`)?.textContent || '';
+    const setPh = () => {
+      const d = dealOf();
+      if (form.elements.budget && ph(`${d}-budget`)) form.elements.budget.placeholder = ph(`${d}-budget`);
+      if (form.elements.wish && ph(`${d}-wish`)) form.elements.wish.placeholder = ph(`${d}-wish`);
+    };
+    $$('input[name="deal"]', form).forEach((r) => r.addEventListener('change', setPh));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = form.elements;
@@ -612,9 +621,13 @@
       const note = form.querySelector('[data-lead-note]');
       const btn = form.querySelector('button[type="submit"]');
       const fd = new FormData();
+      const deal = dealOf();
+      const budget = f.budget ? f.budget.value.trim() : '';
       fd.append('kind', 'podbor');
+      fd.append('deal', deal);
       fd.append('name', f.name.value.trim());
       fd.append('phone', f.phone.value.trim());
+      fd.append('budget', budget);
       fd.append('wish', f.wish.value.trim());
       fd.append('via', via === 'wa' ? 'WhatsApp' : 'Telegram');
       fd.append('website', f.website ? f.website.value : '');
@@ -625,13 +638,15 @@
         await postLead(fd);
         note.textContent = T('Спасибо! Заявка у агента, ответим в ближайшее время.', 'Thank you! Your request is with an agent; we will reply shortly.');
         form.reset();
+        form.querySelector(`input[name="deal"][value="${deal}"]`)?.click();
       } catch (err) {
         // запасной путь: открыть мессенджер с готовым текстом
-        const nm = f.name.value.trim(), ph = f.phone.value.trim(), wish = f.wish.value.trim();
-        const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${ph}.${wish ? ` Ищу: ${wish}.` : ''} Пришлите, пожалуйста, подборку.`,
-          `Hello! My name is ${nm}, phone ${ph}.${wish ? ` I am looking for: ${wish}.` : ''} Please send me a selection.`,
-          `您好！我叫 ${nm}，电话 ${ph}。${wish ? `我在找：${wish}。` : ''}请给我发送房源清单。`,
-          `Merhaba! Benim adım ${nm}, telefonum ${ph}.${wish ? ` Aradığım: ${wish}.` : ''} Lütfen bana bir ilan listesi gönderin.`);
+        const nm = f.name.value.trim(), tel = f.phone.value.trim(), wish = f.wish.value.trim();
+        const buy = deal === 'sale';
+        const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${tel}. ${buy ? 'Хочу купить квартиру' : 'Хочу снять квартиру'}.${wish ? ` Ищу: ${wish}.` : ''}${budget ? ` Бюджет: ${budget}.` : ''} Пришлите, пожалуйста, подборку.`,
+          `Hello! My name is ${nm}, phone ${tel}. I want to ${buy ? 'buy' : 'rent'} an apartment.${wish ? ` I am looking for: ${wish}.` : ''}${budget ? ` Budget: ${budget}.` : ''} Please send me a selection.`,
+          `您好！我叫 ${nm}，电话 ${tel}。我想${buy ? '购买' : '租'}一套公寓。${wish ? `我在找：${wish}。` : ''}${budget ? `预算：${budget}。` : ''}请给我发送房源清单。`,
+          `Merhaba! Benim adım ${nm}, telefonum ${tel}. Bir daire ${buy ? 'satın almak' : 'kiralamak'} istiyorum.${wish ? ` Aradığım: ${wish}.` : ''}${budget ? ` Bütçe: ${budget}.` : ''} Lütfen bana bir ilan listesi gönderin.`);
         if (via === 'wa' && form.dataset.wa) window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         else window.open(`https://t.me/${form.dataset.tg}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         note.textContent = T('Открыли мессенджер с готовым сообщением, нажмите «Отправить».', 'We opened the messenger with a ready message, just press Send.');
