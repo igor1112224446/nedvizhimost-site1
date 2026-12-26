@@ -10,15 +10,15 @@ import { GUIDES, GUIDE_SOURCES } from './guides.mjs';
 import { makeTranslator, enListing } from './i18n.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
-// Язык сборки: русская версия в dist/, переводы (SITE_LANG=en, zh, tr) в dist/en/, dist/zh/, dist/tr/ с теми же адресами страниц.
+// Язык сборки: русская версия в dist/, переводы (SITE_LANG=en, zh, tr, sr) в dist/en/, dist/zh/, dist/tr/, dist/sr/ с теми же адресами страниц.
 // EN здесь значит «перевод» (любой язык, кроме русского): так страницы переводятся одинаково, через i18n.mjs.
-const LANGS = ['ru', 'en', 'zh', 'tr'];
+const LANGS = ['ru', 'en', 'zh', 'tr', 'sr'];
 const LANG = LANGS.includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'ru';
 const EN = LANG !== 'ru';
-// Код языка для html lang и hreflang: китайский — упрощённый (zh-Hans)
-const HL = { ru: 'ru', en: 'en', zh: 'zh-Hans', tr: 'tr' };
-const OG_LOCALE = { ru: 'ru_RU', en: 'en_US', zh: 'zh_CN', tr: 'tr_TR' };
-const LANG_LABEL = { ru: 'RU', en: 'EN', zh: '中文', tr: 'TR' };
+// Код языка для html lang и hreflang: китайский — упрощённый (zh-Hans), сербский — латиница (sr-Latn)
+const HL = { ru: 'ru', en: 'en', zh: 'zh-Hans', tr: 'tr', sr: 'sr-Latn' };
+const OG_LOCALE = { ru: 'ru_RU', en: 'en_US', zh: 'zh_CN', tr: 'tr_TR', sr: 'sr_RS' };
+const LANG_LABEL = { ru: 'RU', en: 'EN', zh: '中文', tr: 'TR', sr: 'SR' };
 const PFX = EN ? `/${LANG}` : '';
 const langUrl = (lng, u) => (lng === 'ru' ? '' : `/${lng}`) + u;
 const OUT = EN ? path.join(ROOT, 'dist', LANG) : path.join(ROOT, 'dist');
@@ -236,7 +236,7 @@ const NEW_SINCE = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
 
 // ---------- помощники ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// В переводах адреса страниц начинаются с /en, /zh или /tr, а фото и файлы оформления общие
+// В переводах адреса страниц начинаются с /en, /zh, /tr или /sr, а фото и файлы оформления общие
 const abs = (p) => (SITE.url ? SITE.url : '') + (EN && /^\//.test(p) && !/^\/(assets|photos)\//.test(p) ? PFX : '') + p;
 const nb = (n) => Number(n).toLocaleString('ru-RU').replace(/[,\s\u202f]/g, '\u00a0');
 const money = (n) => (n ? `${nb(n)}\u00a0€` : 'Цена по запросу');
@@ -935,6 +935,7 @@ for (const l of LISTINGS) {
     en: `Hello! I am interested in this ${house ? 'house' : 'apartment'}: ${abs(url)}`,
     zh: `您好！我对这${house ? '栋房屋' : '套公寓'}感兴趣：${abs(url)}`,
     tr: `Merhaba! Bu ${house ? 'evle' : 'daireyle'} ilgileniyorum: ${abs(url)}`,
+    sr: `Zdravo! Zanima me ${house ? 'ova kuća' : 'ovaj stan'}: ${abs(url)}`,
   }[LANG]);
   const tgHref = `https://t.me/${SITE.tg}?text=${waText}`;
   const keyFacts = [

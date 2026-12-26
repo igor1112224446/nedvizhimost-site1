@@ -1,5 +1,5 @@
-// Китайская (zh, упрощённая) и турецкая (tr) версии сайта: таблицы для i18n.mjs.
-// Устроено так же, как английская версия: готовая русская страница переводится по словарю i18n/zh.json или i18n/tr.json,
+// Китайская (zh, упрощённая), турецкая (tr) и сербская (sr, латиница) версии сайта: таблицы для i18n.mjs.
+// Устроено так же, как английская версия: готовая русская страница переводится по словарю i18n/zh.json, i18n/tr.json или i18n/sr.json,
 // а характеристики объектов, шаблонные фразы с числами и тексты объявлений — по таблицам ниже.
 // Названия районов и улиц остаются латиницей, как в Сербии (кроме Белграда, Нового Белграда, Сербии и Нови-Сада).
 
@@ -266,6 +266,165 @@ function tr(H) {
   return { code: 'tr', sep: ', ', DISTRICTS, VALUES, floor, kind, RULES, FRAGS, COMPLEX, PLACE_RULES, listing, about: (x) => `aylık yaklaşık ${x} €` };
 }
 
+// ---------------------------------------------------------------- сербский (латиница)
+// Для местных покупателей и арендаторов: заголовки и описания так, как пишут в сербских объявлениях
+// («Izdaje se dvosoban stan», «Prodaja stanova Voždovac»), названия мест — по-сербски.
+const SR_MONTHS = ['', 'januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
+// русская запись сербских названий теряет ć, đ и т.п.: возвращаем привычное написание
+const SR_FIX = {
+  'Dorčol': 'Dorćol', 'Džeram': 'Đeram', 'Ćukarica': 'Čukarica', 'Kaludžerica': 'Kaluđerica', 'Medakovič': 'Medaković', 'Konjarnik': 'Konjarnik',
+  'Đeram': 'Đeram', 'Dedine': 'Dedinje', 'Senžak': 'Senjak', 'Banovo Brdo': 'Banovo brdo', 'Kanarevo Brdo': 'Kanarevo brdo', 'Labudovo Brdo': 'Labudovo brdo',
+  'Lekino Brdo': 'Lekino brdo', 'Julino Brdo': 'Julino brdo', 'Petlovo Brdo': 'Petlovo brdo', 'Kumodraž': 'Kumodraž', 'Mirievo': 'Mirijevo',
+  'Karadjordjev park': 'Karađorđev park', 'Karadžordžev park': 'Karađorđev park', 'Slavija': 'Slavija', 'Tašmajdan': 'Tašmajdan', 'Krnjača': 'Krnjača',
+  'Bežanijska Kosa': 'Bežanijska kosa', 'Ledine': 'Ledine', 'Batajnica': 'Batajnica', 'Zemun Pole': 'Zemun Polje', 'Zemun-Pole': 'Zemun Polje',
+  'Vidikovac': 'Vidikovac', 'Višnica': 'Višnjica', 'Banica': 'Banjica', 'Kotež': 'Kotež', 'Čubura': 'Čubura',
+  'Savski Venac': 'Savski venac', 'Stari Grad': 'Stari grad', 'Novi Beograd': 'Novi Beograd', 'Belgrad na vode': 'Beograd na vodi',
+};
+// по словам: русская запись теряет ć (Marković → Маркович), j между гласными (Kapije → Капие), lj/nj (Polje → Поле)
+const SR_WORD = [
+  [/ič(?=(a|e|u|om|ev|eva|evo|evu|evom)?(?!\p{L}))/gu, 'ić'],
+  [/ie/g, 'ije'], [/ae/g, 'aje'], [/oe/g, 'oje'],
+  [/(?<!\p{L})([Nn])asele(?!\p{L})/gu, '$1aselje'], [/(?<!\p{L})([Pp])ole(?!\p{L})/gu, '$1olje'], [/Džeram/g, 'Đeram'], [/Džordž/g, 'Đorđ'], [/džordž/g, 'đorđ'],
+];
+const srFix = (s) => {
+  let r = String(s || '').split(/(,\s*|\s+-\s+|\s*\(\s*|\s*\)\s*)/).map((p) => SR_FIX[p] || p).join('');
+  for (const [re, rep] of SR_WORD) r = r.replace(re, rep);
+  return r;
+};
+// 1 soba, 2–4 sobe, 5+ soba; дробные — «2,5 sobe»
+const srPl = (n, [one, few, many]) => {
+  const x = String(n).trim();
+  if (/[.,]/.test(x)) return few;
+  const v = Number(x.replace(/\s/g, '')) || 0, a = v % 100, b = v % 10;
+  if (a >= 11 && a <= 14) return many;
+  return b === 1 ? one : b >= 2 && b <= 4 ? few : many;
+};
+const SR_ROOMS = { 1: 'jednosoban', 1.5: 'jednoiposoban', 2: 'dvosoban', 2.5: 'dvoiposoban', 3: 'trosoban', 3.5: 'troiposoban', 4: 'četvorosoban', 4.5: 'četvoroiposoban', 5: 'petosoban' };
+function sr(H) {
+  const { place, tr: t, norm } = H; // place уже с поправками srFix (fix ниже)
+  const DISTRICTS = { ...DISTRICTS_LAT, 'Савски-Венац': 'Savski venac', 'Старый город': 'Stari grad', 'Новый Белград': 'Novi Beograd', 'Белград': 'Beograd', 'Сербия': 'Srbija', 'Нови-Сад': 'Novi Sad', 'центр': 'centar' };
+  const VALUES = {
+    'центральное': 'centralno', 'автономное': 'etažno', 'аккумуляционные печи': 'TA peć', 'тёплый пол': 'podno',
+    'тепловой насос': 'toplotna pumpa', 'газовое': 'gas', 'норвежские радиаторы': 'norveški radijatori', 'мраморные радиаторы': 'mermerni radijatori',
+    'электрическое': 'struja', 'кондиционер': 'klima', 'твёрдое топливо': 'čvrsto gorivo', 'изразцовая печь': 'kaljeva peć',
+    'с мебелью': 'namešten', 'без мебели': 'nenamešten', 'частично меблирована': 'polunamešten', 'частично меблирован': 'polunamešten',
+    'люкс': 'lux', 'после ремонта': 'renoviran', 'требует ремонта': 'za renoviranje', 'в исходном состоянии': 'izvorno stanje',
+    'новое': 'novo', 'строится': 'u izgradnji', 'старый фонд': 'starogradnja', 'дом строится': 'zgrada u izgradnji',
+    'дом современной постройки': 'novija gradnja', 'новостройка': 'novogradnja',
+    'терраса': 'terasa', 'лифт': 'lift', 'подвал': 'podrum', 'домофон': 'interfon', 'интернет': 'internet', 'гараж': 'garaža', 'парковка': 'parking',
+    'французский балкон': 'francuski balkon', 'лоджия': 'lođa', 'кабельное ТВ': 'kablovska TV', 'видеонаблюдение': 'video nadzor',
+    'можно въехать сразу': 'odmah useljiv', 'депозит': 'depozit', 'можно с животными': 'dozvoljeni kućni ljubimci', 'двухуровневая': 'dupleks',
+    'пентхаус': 'penthaus', 'мансарда': 'potkrovlje', 'доступ для колясок': 'pristup za invalidska kolica', 'энергопаспорт': 'energetski pasoš', 'с садом': 'sa dvorištem',
+    'камин': 'kamin', 'подходит студентам': 'za studente', 'для некурящих': 'za nepušače', 'горячая вода': 'topla voda',
+    'салонная планировка': 'salonski', 'не последний этаж': 'nije poslednji sprat', 'есть право собственности': 'uknjižen',
+    'требуется, сумму уточним': 'potreban, iznos po dogovoru', 'требуется': 'potreban',
+    'Площадь': 'Površina', 'Комнат': 'Broj soba', 'Этаж': 'Sprat', 'Отопление': 'Grejanje', 'Мебель': 'Nameštaj', 'Состояние': 'Stanje', 'Дом': 'Zgrada',
+    'Коммунальные': 'Režije', 'Депозит': 'Depozit', 'Студия': 'Garsonjera', 'Дом ': 'Kuća',
+  };
+  const FLOOR = { 'первый': 'prizemlje', 'высокий первый': 'visoko prizemlje', 'низкий первый': 'nisko prizemlje', 'полуподвал': 'suteren', 'подвал': 'podrum', 'мансарда': 'potkrovlje' };
+  function floor(v) {
+    const p = floorParts(norm, v);
+    if (!p) return null;
+    const base = /^(\d+)-й$/.test(p.name) ? `${p.name.match(/\d+/)[0]}. sprat` : FLOOR[p.name];
+    if (!base) return null;
+    if (p.single) return `${base} (prizemna zgrada)`;
+    return p.total ? `${base} od ${p.total}` : base; // как в сербских объявлениях: «3. sprat od 5»
+  }
+  function kind(k) {
+    const s = norm(k).toLowerCase();
+    if (s === 'студия') return 'garsonjera';
+    if (s === 'дом') return 'kuća';
+    if (s === 'квартира') return 'stan';
+    const n = roomsOf(s);
+    if (n == null) return null;
+    const w = SR_ROOMS[Number(String(n).replace(',', '.'))];
+    return w ? `${w} stan` : `stan, ${String(n).replace('.', ',')} ${srPl(n, ['soba', 'sobe', 'soba'])}`;
+  }
+  const fem = (k) => /^(garsonjera|kuća)/.test(k);
+  const n = (x) => `${String(x).trim()} ${srPl(x, ['oglas', 'oglasa', 'oglasa'])}`;
+  const date = (s) => s.replace(/(\d+) ([а-я]+) (\d{4})/g, (m, d, mo, y) => (MONTH_N[mo] ? `${d}. ${SR_MONTHS[MONTH_N[mo]]} ${y}.` : m));
+  const low = (x) => (x ? x[0].toLowerCase() + x.slice(1) : x);
+  const RULES = [
+    // заголовок объекта: «Студия, 15 м² в аренду, Вождовац — 170 € / мес» → «Izdaje se garsonjera, 15 m², Voždovac — 170 € / mesečno»
+    [/^(.+?) (в аренду|на продажу), (.+?) — (.+)$/, (m) => { const k = t(m[1]); const p = t(m[4]) || m[4]; return k && `${m[2] === 'в аренду' ? 'Izdaje se' : 'Prodaje se'} ${low(k)}, ${place(m[3])} — ${p}`; }],
+    [new RegExp(`^${NUM}\\s*(объект|объекта|объектов)$`), (m) => n(m[1])],
+    [new RegExp(`^${NUM}\\s*м²$`), (m) => `${m[1].trim()} m²`],
+    [new RegExp(`^${NUM}\\s*комн\\.$`), (m) => `${m[1].trim()} ${srPl(m[1], ['soba', 'sobe', 'soba'])}`],
+    [/^(.+), (\d[\d.,]*)\s*м²$/, (m) => { const k = kind(m[1]) || t(m[1]); return k && `${capF(k)}, ${m[2]} m²`; }],
+    [/^(.+) м²$/, (m) => { const x = t(m[1]); return x && `${x} m²`; }],
+    [/^(.+)\/м²$/, (m) => `${m[1]}/m²`],
+    [/^(.+) \/ мес$/, (m) => `${t(m[1]) || m[1]} / mesečno`],
+    [/^\/ мес$/, () => '/ mesečno'],
+    [/^ \/ мес$/, () => ' / mesečno'],
+    [/^(Аренда|Продажа) · (.+)$/, (m) => `${m[1] === 'Аренда' ? 'Izdavanje' : 'Prodaja'} · ${place(m[2])}`],
+    [/^Фото (\d+)$/, (m) => `Fotografija ${m[1]}`],
+    [/^(\d+) фото$/, (m) => `${m[1]} ${srPl(m[1], ['fotografija', 'fotografije', 'fotografija'])}`],
+  ];
+  const FRAGS = [
+    [/(\d)\s*м²/g, '$1 m²'], [/\/м²/g, '/m²'], [/ м²/g, ' m²'],
+    [/,? фото (\d+)/g, ', fotografija $1'], [/^\+(\d+) фото$/, '+$1 fotografija'],
+    [/ в аренду,/g, ' za izdavanje,'], [/ на продажу,/g, ' na prodaju,'], [/ в аренду$/g, ' za izdavanje'], [/ на продажу$/g, ' na prodaju'],
+    [/ € в месяц/g, ' € mesečno'], [/ € \/ мес/g, ' € / mesečno'], [/ \/ мес/g, ' / mesečno'],
+    [/\. Перезвоним и согласуем время\./g, '. Pozvaćemo vas da dogovorimo termin.'],
+    [/Белград/g, 'Beograd'], [/Цена по запросу/g, 'Cena na upit'],
+  ];
+  const COMPLEX = [
+    [/^Квартиры и дома (на продажу|в аренду) в районе (.+?), Белград\.\s*(\d+) объект\S*,?\s*(?:цены от\s*(.*?)\.?)?$/, (m) => `${m[1] === 'в аренду' ? 'Izdavanje' : 'Prodaja'} stanova i kuća, ${place(m[2])}, Beograd. ${n(m[3])}${m[4] ? `, cene od ${m[4]}.` : '.'}`],
+    [/^Опубликовано на сайте (.+?)(?:, обновлено (.+))?$/, (m) => `Objavljeno ${date(m[1])}${m[2] ? `, ažurirano ${date(m[2])}` : ''}`],
+    [/^(.+?)\s+(\d+) объект\S*, цены от (.+?)\.?$/, (m) => { const lead = t(m[1]); return lead && `${lead} ${n(m[2])}, cene od ${m[3]}.`; }],
+    [/^(.+?)\s+(\d+) объект\S*, цены от$/, (m) => { const lead = t(m[1]); return lead && `${lead} ${n(m[2])}, cene od`; }],
+    [/^(.+?)\s+(\d+) объект\S*\.?$/, (m) => { const lead = t(m[1]); return lead && `${lead} ${n(m[2])}.`; }],
+    [/^(.+) — (\d+) объект\S* от собственников$/, (m) => { const x = t(m[1]); return x && `${x} — ${n(m[2])} vlasnika`; }],
+    [/^(.+)\. Сейчас объектов нет: оставьте запрос, и мы подберём варианты вручную\.$/, (m) => { const x = t(m[1] + '.') || t(m[1]); return x && `${x.replace(/\.$/, '')}. Trenutno nema oglasa: pošaljite zahtev i ručno ćemo pronaći opcije za vas.`; }],
+    [/^Квартиры и дома в аренду в районе (.+?), Белград\. Сейчас объектов нет.*$/, (m) => `Izdavanje stanova i kuća, ${place(m[1])}, Beograd. Trenutno nema oglasa: pošaljite zahtev i ručno ćemo pronaći opcije za vas.`],
+    [/^Квартиры и дома на продажу в районе (.+?), Белград\. Сейчас объектов нет.*$/, (m) => `Prodaja stanova i kuća, ${place(m[1])}, Beograd. Trenutno nema oglasa: pošaljite zahtev i ručno ćemo pronaći opcije za vas.`],
+    [/^(.+) — (Maxis Group|Недвижимость Сербии: покупка и аренда)$/, (m) => { const x = t(m[1]); return x && `${x} — ${m[2] === 'Maxis Group' ? 'Maxis Group' : 'Nekretnine u Srbiji'}`; }],
+    [/^Аренда и покупка квартир и домов в Белграде от собственников: (\d+) объект\S* с фото, ценами и описанием на русском\. Помощь с белым картоном, счётом в банке и ВНЖ\.$/, (m) => `Izdavanje i prodaja stanova i kuća u Beogradu direktno od vlasnika: ${n(m[1])} sa fotografijama i cenama. Agencija Maxis Group, licencirani posrednik.`],
+    [/^Все объекты на карте Белграда: (\d+) объект\S* в аренду и на продажу от собственников\. Фильтр по району, комнатам и цене\.$/, (m) => `Svi oglasi na mapi Beograda: ${n(m[1])} vlasnika za izdavanje i prodaju. Filter po opštini, broju soba i ceni.`],
+    [/^Медиана по объявлениям в нашем каталоге на (\S+)\. Это ориентир, а не рыночная оценка\.$/, (m) => `Medijana oglasa u našem katalogu na dan ${m[1]}. Okvirna vrednost, a ne tržišna procena.`],
+    [/^Цены указаны в евро\. Курс для пересчёта на (\S+): 1 € = (\S+) дин\. = (\S+) ₽\.$/, (m) => `Cene su u evrima. Kurs na dan ${m[1]}: 1 € = ${m[2]} din. = ${m[3]} RUB.`],
+    [/^Пересчёт из евро по курсу на (\S+)\. Цена в договоре — в евро\.$/, (m) => `Preračunato iz evra po kursu na dan ${m[1]}. Cena u ugovoru je u evrima.`],
+    [/^(\d[\d,]*)–(\d[\d,]*) комнаты$/, (m) => `${m[1]}–${m[2]} sobe`],
+    [/^(.+), на главную$/, (m) => `${m[1]}, početna strana`],
+    [/^Посредник: (.+), номер в Реестре посредников (\d+)\.$/, (m) => `Posrednik: ${m[1]}, broj u Registru posrednika ${m[2]}.`],
+  ];
+  const PLACE_RULES = [
+    [/^О районе (.+)$/, (p) => `O opštini ${p}`],
+    [/^Ещё в районе (.+)$/, (p) => `Još oglasa: ${p}`],
+    [/^Аренда квартир в районе (.+)$/, (p) => `Izdavanje stanova ${p}`],
+    [/^Аренда квартир и домов в районе (.+)$/, (p) => `Izdavanje stanova i kuća ${p}`],
+    [/^Продажа квартир и домов в районе (.+)$/, (p) => `Prodaja stanova i kuća ${p}`],
+    [/^Продажа квартир в районе (.+)$/, (p) => `Prodaja stanova ${p}`],
+  ];
+  const FEM = { namešten: 'nameštena', nenamešten: 'nenameštena', polunamešten: 'polunameštena', renoviran: 'renovirana', uknjižen: 'uknjižena', 'odmah useljiv': 'odmah useljiva' };
+  function listing(l, { value, VALUES: V }) {
+    const sale = l.deal === 'sale';
+    const k = kind(l.kind) || (l.type === 'house' ? 'kuća' : 'stan');
+    const g = (x) => (fem(k) ? FEM[x] || x : x);
+    const district = place(l.district), location = place(l.location), street = place(l.street);
+    const facts = l.facts || [];
+    const fv = (key) => { const x = facts.find(([a]) => a === key); return x ? (value(x[1]) || x[1]) : ''; };
+    const where = location ? `${location}${district && district !== location ? ` (${district})` : ''}` : district || '';
+    const feats = (l.features || []).map((x) => V[x]).filter(Boolean).map(g);
+    const s1 = `${sale ? 'Prodaje se' : 'Izdaje se'} ${k}${l.area ? ` od ${l.area} m²` : ''}${where ? `, ${where}` : ''}, Beograd.`;
+    const bits = [l.type !== 'house' && fv('Этаж') && `Sprat: ${fv('Этаж')}`, fv('Отопление') && `Grejanje: ${fv('Отопление')}`].filter(Boolean);
+    const cond = [fv('Мебель'), fv('Состояние'), fv('Дом')].filter(Boolean).map(g).join(', ');
+    const s2 = [...bits, cond && capF(cond)].filter(Boolean).map((x) => x + '.').join(' ');
+    const s3 = feats.length ? `Opremljenost: ${feats.join(', ')}.` : '';
+    const s4 = l.price ? (sale ? `Cena: ${priceNum(l.price)} €.` : `Kirija: ${priceNum(l.price)} € mesečno.`) : 'Cena na upit.';
+    const dep = fv('Депозит');
+    const s5 = dep && !sale ? `Depozit: ${dep}.` : '';
+    const places = [...new Set([location, district].filter(Boolean))];
+    return {
+      ...l, kind: k, district, location, street, city: 'Beograd',
+      title: `${sale ? 'Prodaja' : 'Izdavanje'}: ${k}${l.area ? `, ${l.area} m²` : ''}${places.length ? `, ${places.join(', ')}` : ''}`,
+      text: [s1, s2, s3, s4, s5].filter(Boolean).join(' '),
+      original: '',
+    };
+  }
+  return { code: 'sr-Latn', sep: ', ', DISTRICTS, VALUES, floor, kind, RULES, FRAGS, COMPLEX, PLACE_RULES, listing, fix: srFix, about: (x) => `oko ${x} € mesečno` };
+}
+
 export function makePack(lang, H) {
-  return lang === 'zh' ? zh(H) : tr(H);
+  return lang === 'zh' ? zh(H) : lang === 'sr' ? sr(H) : tr(H);
 }

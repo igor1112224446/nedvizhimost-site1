@@ -7,8 +7,8 @@ import path from 'node:path';
 import { makePack } from './i18n-langs.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
-// Язык перевода: en (по умолчанию), zh (китайский упрощённый) или tr (турецкий); таблицы zh и tr — в i18n-langs.mjs
-export const LANG = ['zh', 'tr'].includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'en';
+// Язык перевода: en (по умолчанию), zh (китайский упрощённый), tr (турецкий) или sr (сербский, латиница); их таблицы — в i18n-langs.mjs
+export const LANG = ['zh', 'tr', 'sr'].includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'en';
 const CYR = /[А-Яа-яЁё]/;
 const norm = (s) => String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -39,7 +39,8 @@ function translit(s) {
 export const place = (s) => {
   const t = norm(s);
   if (!t || !CYR.test(t)) return t;
-  return DISTRICTS[t] || t.split(/(,\s*|\s+-\s+)/).map((p) => DISTRICTS[p] || (CYR.test(p) ? translit(p) : p)).join('');
+  const r = DISTRICTS[t] || t.split(/(,\s*|\s+-\s+)/).map((p) => DISTRICTS[p] || (CYR.test(p) ? translit(p) : p)).join('');
+  return PK && PK.fix ? PK.fix(r) : r; // сербский: привычное написание (Dorćol, Banjica, Đeram)
 };
 
 // ---------- характеристики объектов ----------
@@ -245,7 +246,7 @@ export function enListing(l) {
 // ---------- перевод готовой страницы ----------
 function links(html) {
   return html.replace(/(\s(?:href|action))="\/([^"]*)"/g, (all, attr, rest) => {
-    if (/^(assets|photos|api|en|zh|tr|data)(\/|$)/.test(rest) || rest.startsWith('/')) return all;
+    if (/^(assets|photos|api|en|zh|tr|sr|data)(\/|$)/.test(rest) || rest.startsWith('/')) return all;
     return `${attr}="/${LANG}/${rest}"`;
   });
 }

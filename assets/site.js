@@ -2,8 +2,8 @@
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const plural = (n, f) => { const a = n % 100, b = n % 10; return a >= 11 && a <= 14 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2]; };
-  // язык страницы: переводы лежат в /en/, /zh/ и /tr/. T(ru, en) — короткие фразы; для zh и tr перевод берётся из CL по английской фразе.
-  const LANG = (['en', 'zh', 'tr'].find((l) => (document.documentElement.lang || '').toLowerCase().startsWith(l))) || 'ru';
+  // язык страницы: переводы лежат в /en/, /zh/, /tr/ и /sr/. T(ru, en) — короткие фразы; для zh, tr и sr перевод берётся из CL по английской фразе.
+  const LANG = (['en', 'zh', 'tr', 'sr'].find((l) => (document.documentElement.lang || '').toLowerCase().startsWith(l))) || 'ru';
   const EN = LANG !== 'ru';
   const CL = {
     zh: {
@@ -30,12 +30,24 @@
       'Thank you! Your request has been received; a specialist will contact you shortly.': 'Teşekkürler! Talebiniz alındı, bir uzman kısa süre içinde sizinle iletişime geçecek.',
       'Please enter your name and phone number.': 'Lütfen adınızı ve telefon numaranızı girin.',
     },
+    sr: {
+      'RSD': 'din', 'Price on request': 'Cena na upit', 'Price up to': 'Cena do', 'Remove from saved': 'Ukloni iz sačuvanih', 'Save': 'Sačuvaj', 'Saved': 'Sačuvano',
+      ' m²': ' m²', 'from': 'od', 'up to': 'do', 'Found': 'Pronađeno', 'The map did not load. Check your connection and refresh the page.': 'Mapa nije učitana. Proverite vezu i osvežite stranicu.',
+      'Details': 'Detaljnije', 'Previous photo': 'Prethodna fotografija', 'Next photo': 'Sledeća fotografija', 'New': 'Novo', 'Area': 'Površina', 'm²': 'm²', 'Rooms': 'Sobe', 'Floor': 'Sprat', ' / mo': ' / mesečno',
+      'No listings in this part of the map. Zoom out or change the filter.': 'Na ovom delu mape nema oglasa. Umanjite mapu ili promenite filter.', 'On the map': 'Na mapi',
+      'Price, € *': 'Cena, € *', 'Monthly rent, € *': 'Mesečna kirija, € *', 'Photo': 'Fotografija', 'Remove photo': 'Ukloni fotografiju', 'Cover': 'Naslovna',
+      'Fill in the fields marked with an asterisk and confirm your consent.': 'Popunite polja označena zvezdicom i potvrdite saglasnost.', 'Sending…': 'Šaljem…',
+      'Thank you! Your request is with an agent; we will reply shortly.': 'Hvala! Vaš zahtev je kod agenta, javićemo vam se uskoro.',
+      'We opened the messenger with a ready message, just press Send.': 'Otvorili smo aplikaciju sa spremnom porukom, samo pritisnite Pošalji.',
+      'Thank you! Your request has been received; a specialist will contact you shortly.': 'Hvala! Primili smo vaš zahtev, stručnjak će vas uskoro kontaktirati.',
+      'Please enter your name and phone number.': 'Unesite ime i broj telefona.',
+    },
   };
   const T = (ru, en) => (LANG === 'ru' ? ru : LANG === 'en' ? en : (CL[LANG][en] ?? en));
   // фразы с подстановками: по варианту на каждый язык
-  const T4 = (ru, en, zh, tr) => ({ ru, en, zh, tr })[LANG];
+  const T4 = (ru, en, zh, tr, sr) => ({ ru, en, zh, tr, sr })[LANG];
   const P = EN ? `/${LANG}` : '';
-  const objects = (n) => T4(`${n} ${plural(n, ['объект', 'объекта', 'объектов'])}`, `${n} listing${n === 1 ? '' : 's'}`, `${n} 套房源`, `${n} ilan`);
+  const objects = (n) => T4(`${n} ${plural(n, ['объект', 'объекта', 'объектов'])}`, `${n} listing${n === 1 ? '' : 's'}`, `${n} 套房源`, `${n} ilan`, `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'oglas' : 'oglasa'}`);
   // ---------- валюта: евро, динары, рубли ----------
   let RATES = { EUR: 1 };
   try { RATES = { ...RATES, ...JSON.parse(document.documentElement.dataset.rates || '{}') }; } catch (e) { /* только евро */ }
@@ -217,7 +229,7 @@
       found.textContent = `${T('Найдено', 'Found')}: ${objects(visible.length)}`;
       empty.hidden = visible.length > 0;
       more.hidden = view === 'map' || visible.length <= shown;
-      if (!more.hidden) more.textContent = T4(`Показать ещё ${Math.min(PAGE, visible.length - shown)} из ${visible.length - shown}`, `Show ${Math.min(PAGE, visible.length - shown)} more of ${visible.length - shown}`, `再显示 ${Math.min(PAGE, visible.length - shown)} 套（剩余 ${visible.length - shown} 套）`, `${visible.length - shown} ilandan ${Math.min(PAGE, visible.length - shown)} tane daha göster`);
+      if (!more.hidden) more.textContent = T4(`Показать ещё ${Math.min(PAGE, visible.length - shown)} из ${visible.length - shown}`, `Show ${Math.min(PAGE, visible.length - shown)} more of ${visible.length - shown}`, `再显示 ${Math.min(PAGE, visible.length - shown)} 套（剩余 ${visible.length - shown} 套）`, `${visible.length - shown} ilandan ${Math.min(PAGE, visible.length - shown)} tane daha göster`, `Prikaži još ${Math.min(PAGE, visible.length - shown)} od ${visible.length - shown}`);
       labels();
       if (view === 'map') drawMap();
       // адрес страницы
@@ -526,7 +538,7 @@
       const btn = of.querySelector('[data-owner-submit]');
       btn.disabled = true;
       note.classList.remove('err');
-      note.textContent = photos.length ? T4(`Отправляю объявление и ${photos.length} фото…`, `Sending the listing and ${photos.length} photos…`, `正在发送房源和 ${photos.length} 张照片…`, `İlan ve ${photos.length} fotoğraf gönderiliyor…`) : T('Отправляю…', 'Sending…');
+      note.textContent = photos.length ? T4(`Отправляю объявление и ${photos.length} фото…`, `Sending the listing and ${photos.length} photos…`, `正在发送房源和 ${photos.length} 张照片…`, `İlan ve ${photos.length} fotoğraf gönderiliyor…`, `Šaljem oglas i fotografije (${photos.length})…`) : T('Отправляю…', 'Sending…');
       try {
         const r = await fetch('/api/submit', { method: 'POST', body: fd });
         const j = await r.json().catch(() => ({}));
@@ -536,7 +548,7 @@
         scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       } catch (err) {
         note.classList.add('err');
-        note.innerHTML = T4(`Не получилось отправить: ${err.message}. Напишите нам напрямую в <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `Could not send: ${err.message}. Please message us directly on <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `发送失败：${err.message}。请直接通过 <a href="https://t.me/${of.dataset.tg}">Telegram</a> 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen bize doğrudan <a href="https://t.me/${of.dataset.tg}">Telegram</a> üzerinden yazın.`);
+        note.innerHTML = T4(`Не получилось отправить: ${err.message}. Напишите нам напрямую в <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `Could not send: ${err.message}. Please message us directly on <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`, `发送失败：${err.message}。请直接通过 <a href="https://t.me/${of.dataset.tg}">Telegram</a> 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen bize doğrudan <a href="https://t.me/${of.dataset.tg}">Telegram</a> üzerinden yazın.`, `Slanje nije uspelo: ${err.message}. Pišite nam direktno na <a href="https://t.me/${of.dataset.tg}">Telegram</a>.`);
         btn.disabled = false;
       }
     });
@@ -646,7 +658,8 @@
         const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${tel}. ${buy ? 'Хочу купить квартиру' : 'Хочу снять квартиру'}.${wish ? ` Ищу: ${wish}.` : ''}${budget ? ` Бюджет: ${budget}.` : ''} Пришлите, пожалуйста, подборку.`,
           `Hello! My name is ${nm}, phone ${tel}. I want to ${buy ? 'buy' : 'rent'} an apartment.${wish ? ` I am looking for: ${wish}.` : ''}${budget ? ` Budget: ${budget}.` : ''} Please send me a selection.`,
           `您好！我叫 ${nm}，电话 ${tel}。我想${buy ? '购买' : '租'}一套公寓。${wish ? `我在找：${wish}。` : ''}${budget ? `预算：${budget}。` : ''}请给我发送房源清单。`,
-          `Merhaba! Benim adım ${nm}, telefonum ${tel}. Bir daire ${buy ? 'satın almak' : 'kiralamak'} istiyorum.${wish ? ` Aradığım: ${wish}.` : ''}${budget ? ` Bütçe: ${budget}.` : ''} Lütfen bana bir ilan listesi gönderin.`);
+          `Merhaba! Benim adım ${nm}, telefonum ${tel}. Bir daire ${buy ? 'satın almak' : 'kiralamak'} istiyorum.${wish ? ` Aradığım: ${wish}.` : ''}${budget ? ` Bütçe: ${budget}.` : ''} Lütfen bana bir ilan listesi gönderin.`,
+          `Zdravo! Zovem se ${nm}, telefon ${tel}. Želim da ${buy ? 'kupim' : 'iznajmim'} stan.${wish ? ` Tražim: ${wish}.` : ''}${budget ? ` Budžet: ${budget}.` : ''} Molim vas, pošaljite mi izbor ponuda.`);
         if (via === 'wa' && form.dataset.wa) window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         else window.open(`https://t.me/${form.dataset.tg}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         note.textContent = T('Открыли мессенджер с готовым сообщением, нажмите «Отправить».', 'We opened the messenger with a ready message, just press Send.');
@@ -688,7 +701,8 @@
         const text = T4(`Здравствуйте! Меня зовут ${nm}, телефон ${ph}. Нужна консультация: ${service}.${cm ? ` ${cm}` : ''}`,
           `Hello! My name is ${nm}, phone ${ph}. I need a consultation: ${service}.${cm ? ` ${cm}` : ''}`,
           `您好！我叫 ${nm}，电话 ${ph}。我需要咨询：${service}。${cm ? ` ${cm}` : ''}`,
-          `Merhaba! Benim adım ${nm}, telefonum ${ph}. Danışmanlık istiyorum: ${service}.${cm ? ` ${cm}` : ''}`);
+          `Merhaba! Benim adım ${nm}, telefonum ${ph}. Danışmanlık istiyorum: ${service}.${cm ? ` ${cm}` : ''}`,
+          `Zdravo! Zovem se ${nm}, telefon ${ph}. Potrebne su mi konsultacije: ${service}.${cm ? ` ${cm}` : ''}`);
         if (via === 'wa' && form.dataset.wa) window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         else window.open(`https://t.me/${form.dataset.tg}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         note.textContent = T('Открыли мессенджер с готовым сообщением, нажмите «Отправить».', 'We opened the messenger with a ready message, just press Send.');
@@ -722,7 +736,7 @@
         form.hidden = true; done.hidden = false;
       } catch (err) {
         note.classList.add('err');
-        note.textContent = T4(`Не получилось отправить: ${err.message}. Напишите нам в WhatsApp или Telegram, кнопки на странице.`, `Could not send: ${err.message}. Please message us on WhatsApp or Telegram using the buttons on the page.`, `发送失败：${err.message}。请使用页面上的按钮通过 WhatsApp 或 Telegram 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen sayfadaki düğmeleri kullanarak bize WhatsApp veya Telegram üzerinden yazın.`);
+        note.textContent = T4(`Не получилось отправить: ${err.message}. Напишите нам в WhatsApp или Telegram, кнопки на странице.`, `Could not send: ${err.message}. Please message us on WhatsApp or Telegram using the buttons on the page.`, `发送失败：${err.message}。请使用页面上的按钮通过 WhatsApp 或 Telegram 联系我们。`, `Gönderilemedi: ${err.message}. Lütfen sayfadaki düğmeleri kullanarak bize WhatsApp veya Telegram üzerinden yazın.`, `Slanje nije uspelo: ${err.message}. Pišite nam na WhatsApp ili Telegram preko dugmadi na stranici.`);
       } finally {
         btn.disabled = false;
       }

@@ -14,9 +14,11 @@ const ROBOT_URL = String(process.env.ROBOT_URL || '').replace(/\/+$/, '');
 const ROBOT_KEY = String(process.env.ROBOT_KEY || '');
 const MAX_PHOTOS = Number(process.env.MAX_PHOTOS || 8);
 const MAX_NEW = Number(process.env.MAX_NEW || 60); // за один запуск, чтобы не раздувать коммит
-// Cloudflare (бесплатный план) принимает сайт до 20 000 файлов. Считаем фото + по 4 страницы на объект (рус., англ., кит. и тур.)
+// Cloudflare (бесплатный план) принимает сайт до 20 000 файлов. Считаем фото + по странице на объект на каждом языке
+// (PAGES: рус., англ., кит., тур. и серб.)
 // + около 150 прочих файлов и не добавляем объекты сверх FILE_LIMIT, чтобы сборка сайта не сломалась.
 const FILE_LIMIT = Number(process.env.FILE_LIMIT || 19500);
+const PAGES = 5;
 const DRY = process.env.DRY_RUN === '1';
 const FILE_LISTINGS = path.join(ROOT, 'data', 'listings.json');
 const FILE_STATE = path.join(ROOT, 'data', 'robot-sync.json');
@@ -178,7 +180,7 @@ function photoFiles() {
 async function main() {
   if (!ROBOT_URL || !ROBOT_KEY) throw new Error('Нужны переменные ROBOT_URL и ROBOT_KEY');
   const listings = readJson(FILE_LISTINGS, []);
-  let files = photoFiles() + 4 * listings.length + 150;
+  let files = photoFiles() + PAGES * listings.length + 150;
   let full = false;
   const known = new Set(listings.map((l) => l.id));
   const state = readJson(FILE_STATE, { after: 0 });
@@ -197,7 +199,7 @@ async function main() {
       // аренда дешевле 100 € почти всегда цена за сутки или за койку, на сайте она читалась бы как месячная
       const lowRent = /izdavanje/i.test(l.deal || '') && num(l.price) && num(l.price) < 100;
       const s = /agenc|agencij|investitor/i.test(l.advertiser || '') || lowRent ? null : toSite(l, today);
-      if (s && !known.has(s.id) && files + MAX_PHOTOS + 2 > FILE_LIMIT) { full = true; break; } // этот объект возьмём в следующий раз
+      if (s && !known.has(s.id) && files + MAX_PHOTOS + PAGES > FILE_LIMIT) { full = true; break; } // этот объект возьмём в следующий раз
       seen++;
       after = Math.max(after, Number(it.foundAt) || 0);
       if (!s || known.has(s.id)) { skipped++; continue; }
@@ -215,7 +217,7 @@ async function main() {
         s.photos = n;
       }
       if (!s.photos && !DRY) { skipped++; continue; } // без фото объект на сайт не ставим
-      listings.unshift(s); known.add(s.id); added.push(s.id); files += s.photos + 2;
+      listings.unshift(s); known.add(s.id); added.push(s.id); files += s.photos + PAGES;
       if (added.length >= MAX_NEW) break;
     }
     if (full) break;

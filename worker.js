@@ -83,12 +83,14 @@ const AUTOREPLY_TEXT = {
     en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request for an apartment search in Belgrade. Is it still relevant for you?\nWhich area are you looking in? What is your budget?`,
     zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德寻找公寓的申请。现在还需要吗？\n您想在哪个区找房？预算是多少？`,
     tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da daire bulma talebi bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nHangi semtte arıyorsunuz? Bütçeniz ne kadar?`,
+    sr: (n) => `Zdravo, ${n}. Ja sam Igor.\nOstavili ste zahtev za pronalaženje stana u Beogradu. Da li vam je to još uvek aktuelno?\nU kom delu grada tražite? Koliki vam je budžet?`,
   },
   viewing: {
     ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на просмотр квартиры в Белграде. Это для вас актуально?\nКогда вам удобно посмотреть?`,
     en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to view an apartment in Belgrade. Is it still relevant for you?\nWhen would it suit you to see it?`,
     zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德看房的申请。现在还需要吗？\n您什么时候方便看房？`,
     tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da bir daireyi görmek için talep bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nSizin için ne zaman uygun olur?`,
+    sr: (n) => `Zdravo, ${n}. Ja sam Igor.\nOstavili ste zahtev za razgledanje stana u Beogradu. Da li vam je to još uvek aktuelno?\nKada vam odgovara da ga pogledate?`,
   },
   // заявки по продаже: подбор квартиры для покупки и просмотр квартиры, которая продаётся
   podbor_sale: {
@@ -96,19 +98,21 @@ const AUTOREPLY_TEXT = {
     en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to find an apartment to buy in Belgrade. Is it still relevant for you?\nWhich area are you looking in? What is your budget?`,
     zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德寻找购买公寓的申请。现在还需要吗？\n您想在哪个区买房？预算是多少？`,
     tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da satın almak için daire bulma talebi bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nHangi semtte arıyorsunuz? Bütçeniz ne kadar?`,
+    sr: (n) => `Zdravo, ${n}. Ja sam Igor.\nOstavili ste zahtev za pronalaženje stana za kupovinu u Beogradu. Da li vam je to još uvek aktuelno?\nU kom delu grada tražite? Koliki vam je budžet?`,
   },
   viewing_sale: {
     ru: (n) => `${n}, здравствуйте. Меня зовут Игорь.\nВы оставляли заявку на просмотр квартиры на продажу в Белграде. Это для вас актуально?\nКогда вам удобно посмотреть?`,
     en: (n) => `Hello, ${n}. My name is Igor.\nYou left a request to view an apartment for sale in Belgrade. Is it still relevant for you?\nWhen would it suit you to see it?`,
     zh: (n) => `${n}，您好。我是伊戈尔（Igor）。\n您曾提交在贝尔格莱德看一套出售公寓的申请。现在还需要吗？\n您什么时候方便看房？`,
     tr: (n) => `Merhaba ${n}. Benim adım Igor.\nBelgrad'da satılık bir daireyi görmek için talep bırakmıştınız. Bu sizin için hâlâ geçerli mi?\nSizin için ne zaman uygun olur?`,
+    sr: (n) => `Zdravo, ${n}. Ja sam Igor.\nOstavili ste zahtev za razgledanje stana na prodaju u Beogradu. Da li vam je to još uvek aktuelno?\nKada vam odgovara da ga pogledate?`,
   },
 };
-const LANGS = ['ru', 'en', 'zh', 'tr'];
+const LANGS = ['ru', 'en', 'zh', 'tr', 'sr'];
 function leadLang(fd, request) {
   const l = String(fd.get('lang') || '').toLowerCase().slice(0, 2);
   if (LANGS.includes(l)) return l;
-  const m = (request.headers.get('referer') || '').match(/^https?:\/\/[^/]+\/(en|zh|tr)\//);
+  const m = (request.headers.get('referer') || '').match(/^https?:\/\/[^/]+\/(en|zh|tr|sr)\//);
   return m ? m[1] : 'ru';
 }
 // Номер в международном виде, только цифры: «+381 61 …» → 38161…, «061 …» → 38161… (Сербия), «8 917 …» → 7917…
@@ -317,7 +321,7 @@ const CANONICAL_HOST = 'maxisgroup-serbia.com';
 
 let objMap = null; // номер объекта -> адрес страницы (dist/obekt-map.json)
 async function objectRedirect(request, env, url) {
-  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/obekt\/([a-z]{2}-\d+)/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/obekt\/([a-z]{2}-\d+)/);
   if (!m) return null;
   const prefix = m[1] || '';
   if (!objMap) {
@@ -333,14 +337,14 @@ async function objectRedirect(request, env, url) {
 // Страница района, которой больше нет (объекты сданы или «район» был мусорным полем, например /arenda/luksuzan/):
 // постоянный редирект в общий раздел аренды или продажи, а не 404
 function sectionRedirect(url) {
-  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/(arenda|prodazha)\/[a-z0-9-]+\/?$/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/(arenda|prodazha)\/[a-z0-9-]+\/?$/);
   return m ? Response.redirect(`${url.origin}${m[1] || ''}/${m[2]}/`, 301) : null;
 }
 
 // Объявления, которого больше нет (аренда старше 30 дней убирается автоматически, scripts/prune-rent.mjs):
 // постоянный редирект в раздел аренды или продажи по слову в адресе, а не 404
 function goneListingRedirect(url) {
-  const m = url.pathname.match(/^(\/(?:en|zh|tr))?\/obekt\/([a-z0-9-]+)\/?$/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/obekt\/([a-z0-9-]+)\/?$/);
   if (!m) return null;
   const section = /(^|-)(izdavanje|arenda)(-|$)/.test(m[2]) ? 'arenda' : /(^|-)(prodaja|prodazha)(-|$)/.test(m[2]) ? 'prodazha' : null;
   return section ? Response.redirect(`${url.origin}${m[1] || ''}/${section}/`, 301) : null;
