@@ -20,6 +20,3 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/probe-gone.mjs
-        env:
-          ROBOT_URL: ${{ secrets.ROBOT_URL }}
-          ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
