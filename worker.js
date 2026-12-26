@@ -350,6 +350,45 @@ function goneListingRedirect(url) {
   return section ? Response.redirect(`${url.origin}${m[1] || ''}/${section}/`, 301) : null;
 }
 
+// Проверка у источника для scripts/check-sources.mjs (ежедневно в GitHub Actions).
+// Halo Oglasi и KupujemProdajem не пускают серверы GitHub, поэтому объявление открывается отсюда, из сети Cloudflare.
+// Только для объектов, которые сейчас есть на сайте (obekt-map.json), ответ кэшируется на 6 часов.
+// Отдаёт только признаки (код ответа, есть ли номер объявления в итоговом адресе, проверка «вы человек?»), а не саму страницу.
+const SRC_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+async function sourceCheck(request, env, url, ctx) {
+  const id = String(url.searchParams.get('id') || '');
+  const deal = url.searchParams.get('deal') === 'sale' ? 'prodaja' : 'izdavanje';
+  const m = id.match(/^(ho|kp)-(\d{5,16})$/);
+  if (!m) return json({ error: 'id' }, 400);
+  if (!objMap) {
+    try { const r = await env.ASSETS.fetch(new Request(`${url.origin}/obekt-map.json`)); if (r.ok) objMap = await r.json(); } catch (e) { /* ниже ответим 404 */ }
+  }
+  if (!objMap?.[id]) return json({ error: 'нет на сайте' }, 404);
+  const cache = caches.default;
+  const key = new Request(`${url.origin}/api/src-check?id=${id}&deal=${deal}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const src = m[1] === 'ho'
+    ? `https://www.halooglasi.com/nekretnine/${deal}-stanova/x/${m[2]}`
+    : `https://www.kupujemprodajem.com/nekretnine-${deal}/stanovi/x/oglas/${m[2]}`;
+  let out;
+  try {
+    const r = await fetch(src, { headers: { 'user-agent': SRC_UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'sr,en;q=0.8' }, redirect: 'follow' });
+    const t = (await r.text()).slice(0, 400000);
+    const low = t.toLowerCase();
+    const final = r.url || src;
+    const title = ((t.match(/<title[^>]*>([^<]{0,160})/i) || [])[1] || '').replace(/\s+/g, ' ').trim();
+    out = {
+      id, status: r.status, final, idInUrl: final.includes(m[2]), idInPage: t.includes(m[2]), title, len: t.length,
+      challenge: /just a moment|cf-chl|captcha|your request was blocked|access denied/i.test(t.slice(0, 20000)),
+      notFound: ['stranica koju tražite ne postoji', 'oglas nije pronađen', 'oglas ne postoji', 'oglas je istekao', 'oglas više nije aktivan'].filter((w) => low.includes(w)),
+    };
+  } catch (e) { out = { id, status: 0, error: String(e.message || e).slice(0, 200) }; }
+  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=21600', 'x-robots-tag': 'noindex' } });
+  if (out.status) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -361,6 +400,7 @@ export default {
     if (url.pathname === '/crm' || url.pathname.startsWith('/crm/')) return crm(request, env, url);
     if (url.pathname === '/api/submit') return submit(request, env, ctx);
     if (url.pathname === '/api/lead') return lead(request, env, ctx);
+    if (url.pathname === '/api/src-check' && read) return sourceCheck(request, env, url, ctx);
     const res = await env.ASSETS.fetch(request);
     if (res.status === 404 && read) return (await objectRedirect(request, env, url)) || sectionRedirect(url) || goneListingRedirect(url) || res;
     return res;

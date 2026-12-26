@@ -1,4 +1,5 @@
 # Раз в день убирает аренду, добавленную больше 30 дней назад (scripts/prune-rent.mjs),
+# убирает объекты, которые сняты или проданы у источника (scripts/check-sources.mjs),
 # и забирает новые объекты из облачного робота halo-probe и добавляет их на сайт.
 # Нужны секреты репозитория (Settings → Secrets and variables → Actions):
 #   ROBOT_URL — адрес робота, например https://halo-probe.<ваш>.workers.dev
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,35 +37,43 @@ jobs:
       - name: Убрать аренду старше 30 дней
         id: prune
         run: node scripts/prune-rent.mjs
+      - name: Убрать снятые у источника
+        id: check
+        # ошибка проверки не должна останавливать остальное обновление
+        continue-on-error: true
+        run: node scripts/check-sources.mjs
       - name: Забрать новые объекты
         id: sync
+        # если робот недоступен, убранное выше всё равно сохраняется
+        continue-on-error: true
         env:
           ROBOT_URL: ${{ secrets.ROBOT_URL }}
           ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
         run: node scripts/robot-sync.mjs
       - name: Коммит и отправка
-        if: (steps.sync.outputs.added != '' && steps.sync.outputs.added != '0') || (steps.prune.outputs.removed != '' && steps.prune.outputs.removed != '0')
+        if: (steps.sync.outputs.added != '' && steps.sync.outputs.added != '0') || (steps.prune.outputs.removed != '' && steps.prune.outputs.removed != '0') || (steps.check.outputs.gone != '' && steps.check.outputs.gone != '0')
         env:
           ADDED: ${{ steps.sync.outputs.added || '0' }}
           REMOVED: ${{ steps.prune.outputs.removed || '0' }}
+          GONE: ${{ steps.check.outputs.gone || '0' }}
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --sparse data photos
-          git commit -m "Объекты: +${ADDED} (робот), −${REMOVED} (аренда старше 30 дней)"
+          git commit -m "Объекты: +${ADDED} (робот), −${REMOVED} (аренда старше 30 дней), −${GONE} (сняты у источника)"
           for i in 1 2 3; do
             git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 10
           done
           exit 1
-      - name: Сохранить отметку без новых объектов
-        if: steps.sync.outputs.added == '0' && (steps.prune.outputs.removed == '' || steps.prune.outputs.removed == '0')
+      - name: Сохранить отметки без изменений на сайте
+        if: (steps.sync.outputs.added == '' || steps.sync.outputs.added == '0') && (steps.prune.outputs.removed == '' || steps.prune.outputs.removed == '0') && (steps.check.outputs.gone == '' || steps.check.outputs.gone == '0')
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse data/robot-sync.json
+          git add --sparse data/robot-sync.json data/source-check.json
           git diff --cached --quiet && exit 0
-          git commit -m "Объекты: отметка робота [skip ci]"
+          git commit -m "Объекты: отметки робота и проверки [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 10
