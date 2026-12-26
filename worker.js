@@ -368,9 +368,14 @@ async function sourceCheck(request, env, url, ctx) {
   const key = new Request(`${url.origin}/api/src-check?id=${id}&deal=${deal}`);
   const hit = await cache.match(key);
   if (hit) return hit;
-  const src = m[1] === 'ho'
-    ? `https://www.halooglasi.com/nekretnine/${deal}-stanova/x/${m[2]}`
-    : `https://www.kupujemprodajem.com/nekretnine-${deal}/stanovi/x/oglas/${m[2]}`;
+  // Halo открывает объявление только по настоящему адресу (с названием); берём его из запроса, но только адрес Halo с этим номером
+  let src = `https://www.kupujemprodajem.com/nekretnine-${deal}/stanovi/x/oglas/${m[2]}`;
+  if (m[1] === 'ho') {
+    let u = null;
+    try { u = new URL(url.searchParams.get('u') || ''); } catch (e) { /* нет адреса */ }
+    if (!u || u.protocol !== 'https:' || u.hostname !== 'www.halooglasi.com' || !u.pathname.endsWith(`/${m[2]}`)) return json({ error: 'нужен адрес объявления на Halo' }, 400);
+    src = `https://www.halooglasi.com${u.pathname}`;
+  }
   let out;
   try {
     const r = await fetch(src, { headers: { 'user-agent': SRC_UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'sr,en;q=0.8' }, redirect: 'follow' });

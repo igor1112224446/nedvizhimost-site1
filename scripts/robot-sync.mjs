@@ -23,6 +23,7 @@ const DRY = process.env.DRY_RUN === '1';
 const FILE_LISTINGS = path.join(ROOT, 'data', 'listings.json');
 const FILE_STATE = path.join(ROOT, 'data', 'robot-sync.json');
 const FILE_SITE = path.join(ROOT, 'data', 'site.json');
+const FILE_URLS = path.join(ROOT, 'data', 'source-urls.json'); // id объекта -> адрес объявления у источника (для scripts/check-sources.mjs)
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -187,6 +188,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   let after = Number(state.after) || 0;
   const added = [];
+  const urls = readJson(FILE_URLS, {});
   let seen = 0; let skipped = 0;
   for (let page = 0; page < 200 && added.length < MAX_NEW; page++) {
     const u = new URL(ROBOT_URL + '/export');
@@ -202,6 +204,7 @@ async function main() {
       if (s && !known.has(s.id) && files + MAX_PHOTOS + PAGES > FILE_LIMIT) { full = true; break; } // этот объект возьмём в следующий раз
       seen++;
       after = Math.max(after, Number(it.foundAt) || 0);
+      if (s && /^https:\/\/[a-z0-9.-]+\//i.test(l.sourceUrl || '')) urls[s.id] = String(l.sourceUrl);
       if (!s || known.has(s.id)) { skipped++; continue; }
       if (!DRY) {
         const dir = path.join(ROOT, 'photos', s.id);
@@ -226,6 +229,8 @@ async function main() {
   if (full) console.log(`ВНИМАНИЕ: на сайте около ${files} файлов, лимит ${FILE_LIMIT}. Новые объекты больше не добавляются, нужно убрать старые объекты или перейти на платный план Cloudflare.`);
   if (DRY) { console.log('Пробный запуск: файлы не менялись'); return; }
   fs.writeFileSync(FILE_STATE, JSON.stringify({ after }, null, 1) + '\n');
+  const onSite = new Set(listings.map((l) => l.id));
+  fs.writeFileSync(FILE_URLS, JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([id]) => onSite.has(id))), null, 1) + '\n');
   if (added.length) {
     fs.writeFileSync(FILE_LISTINGS, JSON.stringify(listings, null, 1));
     const site = readJson(FILE_SITE, {});

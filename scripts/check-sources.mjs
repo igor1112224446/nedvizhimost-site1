@@ -8,6 +8,10 @@
 //   og- oglasi.rs      — напрямую; живое открывается по своему адресу /oglas/<номер>/…, снятое уводит в раздел.
 //   ho- Halo Oglasi, kp- KupujemProdajem — эти сайты не пускают серверы GitHub, поэтому через сайт:
 //        <SITE_URL>/api/src-check (worker.js открывает объявление из сети Cloudflare).
+//        Halo открывает объявление только по настоящему адресу (с названием), по одному номеру отвечает 404.
+//        Поэтому Halo проверяется только для объектов, чей адрес известен (data/source-urls.json: его пишет
+//        robot-sync.mjs, а недостающие этот скрипт один раз добирает у робота, если заданы ROBOT_URL и ROBOT_KEY).
+//        KupujemProdajem не пускает и сеть Cloudflare (403), такие объекты остаются «не знаю».
 // Защита от ошибок:
 //   - объект убирается, только если «снят» показали MISSES проверок подряд в разные дни (по умолчанию 2);
 //   - ошибка сети, блокировка, проверка «вы человек?», непонятный ответ — это «не знаю», счётчик не растёт и не сбрасывается;
@@ -24,6 +28,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE_LISTINGS = path.join(ROOT, 'data', 'listings.json');
 const FILE_SITE = path.join(ROOT, 'data', 'site.json');
 const FILE_STATE = path.join(ROOT, 'data', 'source-check.json');
+const FILE_URLS = path.join(ROOT, 'data', 'source-urls.json');
+const ROBOT_URL = String(process.env.ROBOT_URL || '').replace(/\/+$/, '');
+const ROBOT_KEY = String(process.env.ROBOT_KEY || '');
+const ROBOT_PREFIX = { halo: 'ho', zida: 'fz', kp: 'kp', oglasi: 'og', imovina: 'im' };
 const SITE_URL = String(process.env.SITE_URL || 'https://maxisgroup-serbia.com').replace(/\/+$/, '');
 const DRY = process.env.DRY_RUN === '1';
 const VERBOSE = process.env.VERBOSE === '1';
@@ -66,11 +74,16 @@ const CHECK = {
     if (u.hostname.endsWith('oglasi.rs') && !u.pathname.startsWith('/oglas/') && !t.includes(sid)) return { state: 'gone', why: `перевод в ${u.pathname}` };
     return { state: 'unknown', why: r.url };
   },
-  async ho(l) { return viaSite(l); },
+  async ho(l, sid) {
+    const u = URLS[l.id];
+    if (!u || !/^https:\/\/www\.halooglasi\.com\//.test(u) || !u.includes(sid)) return { state: 'unknown', why: 'адрес объявления на Halo неизвестен' };
+    return viaSite(l, u);
+  },
   async kp(l) { return viaSite(l); },
 };
-async function viaSite(l) {
-  const r = await get(`${SITE_URL}/api/src-check?id=${encodeURIComponent(l.id)}&deal=${l.deal === 'sale' ? 'sale' : 'rent'}`, { headers: { accept: 'application/json' } });
+let URLS = {};
+async function viaSite(l, u) {
+  const r = await get(`${SITE_URL}/api/src-check?id=${encodeURIComponent(l.id)}&deal=${l.deal === 'sale' ? 'sale' : 'rent'}${u ? `&u=${encodeURIComponent(u)}` : ''}`, { headers: { accept: 'application/json' } });
   if (r.status !== 200) return { state: 'unknown', why: `сайт ответил ${r.status}` };
   const d = await r.json();
   const info = `HTTP ${d.status} ${d.idInUrl ? 'номер в адресе' : 'без номера в адресе'} «${d.title || ''}»`;
@@ -83,9 +96,34 @@ async function viaSite(l) {
   return { state: 'unknown', why: info };
 }
 
+// Один раз добрать у робота адреса Halo для объектов, добавленных до того, как robot-sync стал их запоминать
+async function backfillUrls(listings, state) {
+  const need = listings.filter((l) => l.id.startsWith('ho-') && !URLS[l.id]).length;
+  if (!need || state.urlsBackfilled || !ROBOT_URL || !ROBOT_KEY) return;
+  let after = 1; let pages = 0; let found = 0;
+  try {
+    for (; pages < 400; pages++) {
+      const u = new URL(ROBOT_URL + '/export'); u.searchParams.set('key', ROBOT_KEY); u.searchParams.set('after', String(after)); u.searchParams.set('limit', '50');
+      const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
+      if (!r.ok) throw new Error(`робот ответил ${r.status}`);
+      const items = (await r.json()).items || [];
+      if (!items.length) break;
+      for (const it of items) {
+        const l = it.listing || {}; const p = ROBOT_PREFIX[String(l.site || '').toLowerCase()]; const sid = String(l.sourceId || '').trim();
+        if (p && sid && /^https:\/\//.test(l.sourceUrl || '') && !URLS[`${p}-${sid}`]) { URLS[`${p}-${sid}`] = String(l.sourceUrl); found++; }
+        after = Math.max(after, Number(it.foundAt) || 0);
+      }
+    }
+    state.urlsBackfilled = today;
+    console.log(`Адреса у робота: просмотрено страниц ${pages}, добавлено адресов ${found}`);
+  } catch (e) { console.log(`Адреса у робота добрать не удалось (${e.message}), попробую в следующий раз`); }
+}
+
 async function main() {
   const listings = readJson(FILE_LISTINGS, []);
   const state = readJson(FILE_STATE, { misses: {} });
+  URLS = readJson(FILE_URLS, {});
+  await backfillUrls(listings, state);
   const misses = state.misses || {};
   const bySrc = {};
   for (const l of listings) {
@@ -108,6 +146,7 @@ async function main() {
       if (res.state === 'live') delete misses[l.id];
       if (VERBOSE || res.state === 'gone') console.log(`${p} ${l.id} ${l.deal} → ${res.state}: ${res.why}`);
       // источник нас не пускает: 25 «не знаю» подряд без единого ответа — дальше не мучаем его сегодня
+      if (/неизвестен/.test(res.why)) continue; // ничего не спрашивали — и паузы не нужно
       blockedRow = res.state === 'unknown' ? blockedRow + 1 : 0;
       if (blockedRow >= 25 && !s.live && !s.gone) { s.unknown += items.length - s.unknown; s.stopped = true; console.log(`${NAMES[p]}: не отвечает (${res.why}), проверка источника пропущена`); break; }
       await sleep(PAUSE[p]);
@@ -156,7 +195,9 @@ async function main() {
     fs.writeFileSync(FILE_SITE, JSON.stringify(site, null, 1));
     for (const id of drop) delete misses[id];
   }
-  fs.writeFileSync(FILE_STATE, JSON.stringify({ checked: today, stats, misses }, null, 1) + '\n');
+  const left = new Set(readJson(FILE_LISTINGS, []).map((l) => l.id));
+  fs.writeFileSync(FILE_URLS, JSON.stringify(Object.fromEntries(Object.entries(URLS).filter(([id]) => left.has(id))), null, 1) + '\n');
+  fs.writeFileSync(FILE_STATE, JSON.stringify({ checked: today, urlsBackfilled: state.urlsBackfilled, stats, misses }, null, 1) + '\n');
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `gone=${cut.length}\n`);
 }
 

@@ -41,6 +41,9 @@ jobs:
         id: check
         # ошибка проверки не должна останавливать остальное обновление
         continue-on-error: true
+        env:
+          ROBOT_URL: ${{ secrets.ROBOT_URL }}
+          ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
         run: node scripts/check-sources.mjs
       - name: Забрать новые объекты
         id: sync
@@ -71,7 +74,7 @@ jobs:
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse data/robot-sync.json data/source-check.json
+          git add --sparse data/robot-sync.json data/source-check.json data/source-urls.json
           git diff --cached --quiet && exit 0
           git commit -m "Объекты: отметки робота и проверки [skip ci]"
           for i in 1 2 3; do
