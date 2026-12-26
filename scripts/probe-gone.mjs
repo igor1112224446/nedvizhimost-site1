@@ -8,12 +8,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const listings = JSON.parse(fs.readFileSync('data/listings.json', 'utf8'));
 const site = new Map(listings.map((l) => [l.id, l]));
 const map = new Map();
-for (const a of [1, 1700000000000, 1760000000000, 1780000000000, 1790000000000, 1793000000000, 1795000000000, 1796500000000, 1797500000000, 1798000000000, 1798104774534]) {
-  for (const lim of [50, 5, 1]) {
+for (const a of [1, 1795000000000, 1798104774534]) {
+  for (const lim of [50]) {
     const u = new URL(ROBOT_URL + '/export'); u.searchParams.set('key', ROBOT_KEY); u.searchParams.set('after', String(a)); u.searchParams.set('limit', String(lim));
     const r = await fetch(u); const t = await r.text(); let n = '?'; let f = '';
     try { const d = JSON.parse(t); n = (d.items || []).length; f = d.items?.[0] ? new Date(d.items[0].foundAt).toISOString() : ''; } catch {}
-    console.log('try after', a, new Date(a).toISOString().slice(0, 10), 'limit', lim, '->', r.status, 'items', n, f, r.ok ? '' : t.slice(0, 200).replace(ROBOT_KEY, '***'));
+    console.log('try after', a, new Date(a).toISOString().slice(0, 10), 'limit', lim, '->', r.status, 'items', n, f, r.ok ? '' : (t.match(/<title>([^<]*)/)||[])[1] + ' | ' + t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0, 400).split(ROBOT_KEY).join('***'));
   }
 }
 const itemKeys = new Set(); const listingKeys = new Set(); const statusVals = {};
