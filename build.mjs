@@ -6,7 +6,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { FAQ, DISTRICT_TEXT } from './content.mjs';
 import { SERVICES, SERVICE_ICON } from './services.mjs';
-import { GUIDES, GUIDE_SOURCES } from './guides.mjs';
+import { BELGRADE, BG_NAME, normDistrict } from './scripts/districts.mjs';
+import * as GUIDES_RU from './guides.mjs';
+import * as GUIDES_EN from './guides-en.mjs';
+import * as GUIDES_SR from './guides-sr.mjs';
 import { makeTranslator, enListing } from './i18n.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -16,6 +19,10 @@ const LANGS = ['ru', 'en', 'zh', 'tr', 'sr'];
 const LANG = LANGS.includes(process.env.SITE_LANG) ? process.env.SITE_LANG : 'ru';
 const EN = LANG !== 'ru';
 // Код языка для html lang и hreflang: китайский — упрощённый (zh-Hans), сербский — латиница (sr-Latn)
+// Гайды есть только на этих языках: на остальных страниц и ссылок на них нет
+const GUIDE_LANGS = ['ru', 'en', 'sr'];
+const HAS_GUIDES = GUIDE_LANGS.includes(LANG);
+const { GUIDES, GUIDE_SOURCES } = { en: GUIDES_EN, sr: GUIDES_SR }[LANG] || GUIDES_RU;
 const HL = { ru: 'ru', en: 'en', zh: 'zh-Hans', tr: 'tr', sr: 'sr-Latn' };
 const OG_LOCALE = { ru: 'ru_RU', en: 'en_US', zh: 'zh_CN', tr: 'tr_TR', sr: 'sr_RS' };
 const LANG_LABEL = { ru: 'RU', en: 'EN', zh: '中文', tr: 'TR', sr: 'SR' };
@@ -64,20 +71,6 @@ const CANONICAL = 'https://maxisgroup-serbia.com';
 SITE.tg = String(SITE.tg || '').replace(/^@/, '');
 SITE.channel = String(SITE.channel || '').replace(/^@/, '');
 // Все 17 городских общин Белграда: в фильтрах показываются всегда
-const BELGRADE = [
-  ['barajevo', 'Бараево'], ['vozdovac', 'Вождовац'], ['vracar', 'Врачар'], ['grocka', 'Гроцка'], ['zvezdara', 'Звездара'],
-  ['zemun', 'Земун'], ['lazarevac', 'Лазаревац'], ['mladenovac', 'Младеновац'], ['novi-beograd', 'Новый Белград'],
-  ['obrenovac', 'Обреновац'], ['palilula', 'Палилула'], ['rakovica', 'Раковица'], ['savski-venac', 'Савски-Венац'],
-  ['sopot', 'Сопот'], ['stari-grad', 'Старый город'], ['surcin', 'Сурчин'], ['cukarica', 'Чукарица'],
-].map(([slug, name]) => ({ slug, name }));
-const BG_NAME = Object.fromEntries(BELGRADE.map((d) => [d.slug, d.name]));
-// «opstina-zemun», «zemun-polje», «gradska-opstina-zemun» → «zemun»: одна община — одна строка в фильтре
-function normDistrict(raw) {
-  const base = String(raw || '').toLowerCase().replace(/(^|-)(gradska-)?opstina(-|$)/g, '-').replace(/^-+|-+$/g, '');
-  const match = (ds) => BELGRADE.find((d) => ds === d.slug || ds.startsWith(d.slug + '-') || ds.endsWith('-' + d.slug) || ds.includes('-' + d.slug + '-'));
-  const hit = match(base) || match(base.replace(/(^|-)beograd$/, '').replace(/^-+|-+$/g, ''));
-  return hit ? hit.slug : base.replace(/(^|-)beograd$/, '').replace(/^-+|-+$/g, '');
-}
 // Мусор вместо названия микрорайона: подписи карты (атрибуция OpenStreetMap / Leaflet), служебные фразы KP.
 // Проверяем и латиницу, и транслит на кириллицу («© ОпенСтреетМап цонтрибуторс»).
 const JUNK_PLACE = /©|\(c\)|openstreet|опенст|contributor|цонтриб|контриб|leaflet|леафлет|mapbox|google|pogledajte|okolini|nekretnine u|погледа|околин|\bmapa\b/i;
@@ -410,8 +403,8 @@ document.addEventListener('submit',function(){goal('lead_form')},true)})();</scr
 }
 
 // ---------- каркас страницы ----------
-// ruOnly: страница есть только на русском (гайды) — без hreflang на переводы, переключатель языка ведёт на главную перевода
-function page({ title, desc, url, image, jsonld = [], body, nav, head = '', overlay = false, ruOnly = false, ogType = 'website' }) {
+// langs: на каких языках есть страница (гайды — не на всех): от этого зависят hreflang и переключатель языка
+function page({ title, desc, url, image, jsonld = [], body, nav, head = '', overlay = false, langs = LANGS, ogType = 'website' }) {
   const canonical = abs(url);
   const link = (key, href, label) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
@@ -424,7 +417,7 @@ function page({ title, desc, url, image, jsonld = [], body, nav, head = '', over
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="${ogType}">
 <meta property="og:locale" content="${OG_LOCALE[LANG]}">
-${url && !ruOnly ? `${LANGS.map((lng) => `<link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, url))}">`).join('\n')}
+${url ? `${langs.map((lng) => `<link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, url))}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${esc(SITE.url + url)}">` : ''}
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -463,7 +456,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
       </div>
       <details class="lang-dd">
         <summary class="lang-sw" aria-label="Language">${LANG_LABEL[LANG]}</summary>
-        <div class="lang-menu">${LANGS.map((lng) => `<a href="${esc(SITE.url + langUrl(lng, ruOnly && lng !== 'ru' ? '/' : (url || '/')))}" hreflang="${HL[lng]}" lang="${HL[lng]}"${lng === LANG ? ' aria-current="true"' : ''}>${LANG_LABEL[lng]}</a>`).join('')}</div>
+        <div class="lang-menu">${LANGS.map((lng) => `<a href="${esc(SITE.url + langUrl(lng, langs.includes(lng) ? (url || '/') : '/'))}" hreflang="${HL[lng]}" lang="${HL[lng]}"${lng === LANG ? ' aria-current="true"' : ''}>${LANG_LABEL[lng]}</a>`).join('')}</div>
       </details>
       <a class="fav-link" href="/izbrannoe/" aria-label="Избранное">${ICON.heart}<span data-fav-count hidden></span></a>
       ${SITE.phone ? `<a class="hdr-phone" href="${esc(telHref)}">${esc(SITE.phone)}</a>` : ''}
@@ -478,7 +471,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
           <a href="/uslugi/">Услуги</a>
           <a href="/karta/">Карта</a>
           <a href="/voprosy/">Вопросы и ответы</a>
-          ${EN ? '' : '<a href="/gidy/">Гайды для релокантов</a>'}
+          ${HAS_GUIDES ? '<a href="/gidy/">Гайды для релокантов</a>' : ''}
           <a href="/o-kompanii/">О компании</a>
           ${REVIEWS.length ? '<a href="/otzyvy/">Отзывы</a>' : ''}
           <a href="/izbrannoe/">Избранное</a>
@@ -521,7 +514,7 @@ function footer() {
       ${col('Снять', [`<li><a href="/arenda/">Все объекты</a></li>`, ...dl('rent')])}
       ${col('Услуги', SERVICES.map((x) => `<li><a href="/uslugi/${x.slug}/">${esc(x.short || x.title)}</a></li>`))}
       ${col('Подборки', COLLECTIONS.map((c) => `<li><a href="/podborki/${c.slug}/">${esc(c.short)}</a></li>`))}
-      ${EN ? '' : col('Гайды', [...GUIDES.map((g) => `<li><a href="/gidy/${g.slug}/">${esc(g.short)}</a></li>`), '<li><a href="/gidy/">Все гайды</a></li>'])}
+      ${HAS_GUIDES ? col('Гайды', [...GUIDES.map((g) => `<li><a href="/gidy/${g.slug}/">${esc(g.short)}</a></li>`), '<li><a href="/gidy/">Все гайды</a></li>']) : ''}
       ${col('Агентство', ['<li><a href="/o-kompanii/">О компании и лицензия</a></li>', '<li><a href="/o-kompanii/#opsti-uslovi">Общие условия работы</a></li>', '<li><a href="/kontakty/">Контакты</a></li>', '<li><a href="/izbrannoe/">Избранное</a></li>', '<li><a href="/#podbor">Подбор по запросу</a></li>', '<li><a href="/karta/">Карта объектов</a></li>', '<li><a href="/voprosy/">Вопросы и ответы</a></li>', ...(REVIEWS.length ? ['<li><a href="/otzyvy/">Отзывы</a></li>'] : [])])}
     </div>
     <div class="ftr-legal">
@@ -628,7 +621,7 @@ function seoText(key) {
   <div class="wrap">
     <div class="block-head"><h2>${key === 'sale' ? 'Вопросы о покупке' : 'Вопросы об аренде'}</h2><a class="link-arrow" href="/voprosy/">Все вопросы</a></div>
     <div class="acc">${items.map((f, i) => `<details${i ? '' : ' open'}><summary>${esc(f.q)}${ICON.chevron}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
-    ${EN ? '' : `<p class="guide-more">Подробно и по шагам: <a href="/gidy/${key === 'sale' ? 'kupit-kvartiru-serbiya-vnzh' : 'arenda-kvartiry-belgrad'}/">${key === 'sale' ? 'как купить квартиру в Сербии и получить ВНЖ' : 'как снять квартиру в Белграде'}</a> · <a href="/gidy/rajony-belgrada/">районы Белграда для релокантов</a></p>`}
+    ${!HAS_GUIDES ? '' : `<p class="guide-more">Подробно и по шагам: <a href="/gidy/${key === 'sale' ? 'kupit-kvartiru-serbiya-vnzh' : 'arenda-kvartiry-belgrad'}/">${key === 'sale' ? 'как купить квартиру в Сербии и получить ВНЖ' : 'как снять квартиру в Белграде'}</a> · <a href="/gidy/rajony-belgrada/">районы Белграда для релокантов</a></p>`}
   </div>
 </section>`;
 }
@@ -665,10 +658,28 @@ function districtAbout(slug, name, list, deal) {
 }
 
 // Каталог: фильтры, сортировка, вид «список / плитка / карта»
-function catalog(list, { showDistricts = true, dealSwitch = false } = {}) {
+// Страницы каталога: в HTML лежит по PER_PAGE карточек, дальше — /stranica-2/, /stranica-3/ …
+// Полный набор карточек — отдельный файл data/cards/<раздел>.json: site.js берёт его, только когда нужен фильтр, сортировка, карта или «Показать ещё».
+const PER_PAGE = 24;
+const PAGE_WORD = { ru: 'страница', en: 'page', zh: '第', tr: 'sayfa', sr: 'strana' }[LANG];
+const pageLabel = (n) => (LANG === 'zh' ? `第${n}页` : `${PAGE_WORD} ${n}`);
+const PAGES_ARIA = { ru: 'Страницы каталога', en: 'Catalogue pages', zh: '目录分页', tr: 'Katalog sayfaları', sr: 'Stranice kataloga' }[LANG];
+const EMPTY_TITLE = { ru: 'подбор по запросу', en: 'search on request', zh: '按需求找房', tr: 'talebe göre arama', sr: 'potraga po zahtevu' }[LANG];
+const pageUrl = (url, n) => (n > 1 ? `${url}stranica-${n}/` : url);
+const tstr = (s) => (T ? T.str(s) : s);
+function pager(url, n, total) {
+  if (total < 2) return '';
+  const nums = [...new Set([1, n - 2, n - 1, n, n + 1, n + 2, total])].filter((x) => x >= 1 && x <= total).sort((a, b) => a - b);
+  const items = nums.flatMap((x, i) => [i && x - nums[i - 1] > 1 ? '<span class="pager-gap">…</span>' : '',
+    x === n ? `<span aria-current="page">${x}</span>` : `<a href="${pageUrl(url, x)}" aria-label="${pageLabel(x)}">${x}</a>`]);
+  return `<nav class="pager" data-pager aria-label="${PAGES_ARIA}">${items.join('')}</nav>`;
+}
+function catalog(list, { showDistricts = true, dealSwitch = false, url, n = 1, pages = 1 } = {}) {
+  const shown = pages > 1 ? list.slice((n - 1) * PER_PAGE, n * PER_PAGE) : list;
+  const all = pages > 1 ? ` data-all="${PFX}/data/cards/${url.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.json" data-base="${PFX}${url}" data-total="${list.length}" data-page="${n}"` : '';
   const count = (slug) => list.filter((l) => l.districtSlug === slug).length;
   const others = districtsOf(list).filter((d) => !BG_NAME[d.slug]);
-  return `<div class="catalog" data-catalog>
+  return `<div class="catalog" data-catalog${all}>
   <form class="filters" data-filter aria-label="Фильтр объектов">
     ${dealSwitch ? `<div class="seg seg-inline"><label><input type="radio" name="deal" value="" checked><span>Все</span></label><label><input type="radio" name="deal" value="sale"><span>Купить</span></label><label><input type="radio" name="deal" value="rent"><span>Снять</span></label></div>` : ''}
     ${showDistricts ? `<details class="dd"><summary><span data-dd-label="Район">Район</span>${ICON.chevron}</summary><div class="dd-panel dd-list dd-wide">${[...BELGRADE, ...others].map((d) => `<label class="chk"><input type="checkbox" name="district" value="${esc(d.slug)}"><span>${esc(d.name)}</span><em>${count(d.slug)}</em></label>`).join('')}</div></details>` : ''}
@@ -692,9 +703,10 @@ function catalog(list, { showDistricts = true, dealSwitch = false } = {}) {
     </div>
   </div>
   <div class="map-box" data-map hidden></div>
-  <div class="cards" data-cards>${list.map((l, i) => card(l, i < 2)).join('')}</div>
+  <div class="cards" data-cards>${shown.map((l, i) => card(l, i < 2)).join('')}</div>
   <p class="empty" data-empty hidden>Под эти условия объектов нет. Измените фильтры или <a href="#podbor">оставьте запрос</a>: подберём вручную.</p>
   <div class="more"><button class="btn btn-line" type="button" data-more hidden>Показать ещё</button></div>
+  ${pager(url, n, pages)}
 </div>`;
 }
 
@@ -714,7 +726,7 @@ if (!EN) {
 write('data/lite.json', JSON.stringify(EN ? LITE.map((d) => ({ ...d, u: PFX + d.u, t: T.str(d.t), rl: T.str(d.rl), fl: d.fl ? T.str(d.fl) : d.fl })) : LITE));
 
 const sitemap = [];
-const addUrl = (url, lastmod, ruOnly = false) => sitemap.push({ url, lastmod: lastmod || TODAY, ruOnly });
+const addUrl = (url, lastmod, langs = LANGS) => sitemap.push({ url, lastmod: lastmod || TODAY, langs });
 
 // Главная
 const HOME_PAGE = 12;
@@ -842,7 +854,7 @@ ${seoText('rent')}`;
 }
 
 // Разделы, районы, подборки
-function listPage({ url, h1, lead, list, items, nav, seo, showDistricts = true, dealSwitch = false, extra = '', before = '', ld = [], indexEmpty = false }) {
+function listPage({ url, h1, lead, list, items, nav, seo, showDistricts = true, dealSwitch = false, extra = '', before = '', ld = [] }) {
   const min = minPrice(list);
   const intro = list.length
     ? `${lead} ${objects(list.length)}${Number.isFinite(min) ? `, цены от ${money(min)}` : ''}.`
@@ -850,33 +862,48 @@ function listPage({ url, h1, lead, list, items, nav, seo, showDistricts = true, 
   const introHtml = list.length
     ? `${esc(lead)} ${objects(list.length)}${Number.isFinite(min) ? `, цены от ${price(min)}` : ''}.`
     : esc(intro);
-  const body = `
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  if (pages > 1) {
+    const html = list.map((l) => card(l)).join('');
+    write(`data/cards/${url.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.json`, JSON.stringify({ html: T ? T.page(html) : html }));
+  }
+  for (let n = 1; n <= pages; n++) {
+    const first = n === 1;
+    const u = pageUrl(url, n);
+    const tail = first ? '' : `, ${pageLabel(n)}`;
+    // хвост «страница N» пишется сразу на языке сборки, поэтому остальное переводится до склейки
+    const its = first ? items : [...items, [u, cap(pageLabel(n))]];
+    const title = list.length ? `${h1} — ${objects(list.length)} от собственников` : `${tstr(h1)} — ${EMPTY_TITLE}`;
+    const body = `
 <section class="page-head">
   <div class="wrap">
-    ${crumbs(items)}
-    <h1>${esc(h1)}</h1>
-    <p class="page-lead">${introHtml}</p>
+    ${crumbs(its)}
+    <h1>${first ? esc(h1) : esc(tstr(h1) + tail)}</h1>
+    ${first ? `<p class="page-lead">${introHtml}</p>` : ''}
   </div>
 </section>
-${before}
-<section class="block block-tight"><div class="wrap">${list.length ? catalog(list, { showDistricts, dealSwitch }) : ''}</div></section>
-${extra}
+${first ? before : ''}
+<section class="block block-tight"><div class="wrap">${list.length ? catalog(list, { showDistricts, dealSwitch, url, n, pages }) : ''}</div></section>
+${first ? extra : ''}
 ${leadForm('', seo === 'sale' ? 'sale' : 'rent')}
-${seo ? seoText(seo) : ''}`;
-  write(url.slice(1) + 'index.html', page({
-    title: `${h1} — ${objects(list.length)} от собственников`,
-    desc: intro,
-    url,
-    image: list[0] ? photo(list[0]) : '',
-    jsonld: [...ld, crumbsLd(items), {
-      '@context': 'https://schema.org', '@type': 'ItemList', name: h1,
-      itemListElement: list.slice(0, 50).map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/obekt/${l.slug}/`) })),
-    }],
-    body,
-    nav,
-    head: list.length || indexEmpty ? '' : '<meta name="robots" content="noindex, follow">',
-  }));
-  if (list.length || indexEmpty) addUrl(url, list[0]?.updated);
+${first && seo ? seoText(seo) : ''}`;
+    const part = list.slice((n - 1) * PER_PAGE, n * PER_PAGE);
+    write(u.slice(1) + 'index.html', page({
+      title: first ? title : tstr(title) + tail,
+      desc: first ? intro : `${tstr(intro).replace(/[.。]$/, '')}${tail}.`,
+      url: u,
+      image: part[0] ? photo(part[0]) : '',
+      jsonld: [...(first ? ld : []), crumbsLd(its), {
+        '@context': 'https://schema.org', '@type': 'ItemList', name: h1,
+        itemListElement: part.map((l, i) => ({ '@type': 'ListItem', position: (n - 1) * PER_PAGE + i + 1, url: abs(`/obekt/${l.slug}/`) })),
+      }],
+      body,
+      nav,
+      // пустой раздел или район: страница работает, но в поиск не идёт; появятся объекты — вернётся сама
+      head: list.length ? '' : '<meta name="robots" content="noindex, follow">',
+    }));
+  }
+  if (list.length) addUrl(url, list[0]?.updated);
 }
 
 for (const key of ['rent', 'sale']) {
@@ -905,7 +932,7 @@ for (const key of ['rent', 'sale']) {
       lead: `${key === 'rent' ? 'Квартиры и дома в аренду' : 'Квартиры и дома на продажу'} в районе ${dist.name}, Белград.`,
       list: dist.items,
       items: [['/', 'Главная'], [`/${d.path}/`, d.name], [`/${d.path}/${dist.slug}/`, dist.name]],
-      nav: key, seo: key, showDistricts: false, indexEmpty: !!DISTRICT_TEXT[dist.slug],
+      nav: key, seo: key, showDistricts: false,
       extra: districtAbout(dist.slug, dist.name, dist.items, key),
     });
   }
@@ -1088,7 +1115,7 @@ addUrl('/karta/');
     url: '/voprosy/', nav: 'faq',
     jsonld: [faqLd(FAQ), crumbsLd([['/', 'Главная'], ['/voprosy/', 'Вопросы и ответы']])],
     body: `<section class="page-head"><div class="wrap">${crumbs([['/', 'Главная'], ['/voprosy/', 'Вопросы и ответы']])}<h1>Вопросы и ответы</h1>
-<p class="page-lead">Коротко о том, как снять или купить жильё в Белграде.${EN ? '' : ' Подробные разборы с ценами и шагами — в <a href="/gidy/">гайдах для релокантов</a>.'} Не нашли ответ — <a href="https://t.me/${esc(SITE.tg)}" rel="noopener">напишите нам</a>.</p></div></section>
+<p class="page-lead">Коротко о том, как снять или купить жильё в Белграде.${!HAS_GUIDES ? '' : ' Подробные разборы с ценами и шагами — в <a href="/gidy/">гайдах для релокантов</a>.'} Не нашли ответ — <a href="https://t.me/${esc(SITE.tg)}" rel="noopener">напишите нам</a>.</p></div></section>
 ${groups.map(([title, tag]) => `<section class="block block-tight"><div class="wrap"><h2 class="h-small">${title}</h2><div class="acc">${FAQ.filter((f) => f.tag === tag).map((f) => `<details><summary>${esc(f.q)}${ICON.chevron}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></section>`).join('')}
 ${leadForm('Остались вопросы? Оставьте заявку')}`,
   }));
@@ -1309,10 +1336,10 @@ ${leadForm('Оставьте запрос')}`,
 }));
 addUrl('/kontakty/');
 
-// ---------- Гайды для релокантов (только русская версия) ----------
-// Тексты — в guides.mjs. Английская сборка эти страницы не создаёт и ссылок на них не ставит.
-if (!EN) {
-  const ruDate = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${dd} ${['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][m - 1]} ${y}`; };
+// ---------- Гайды для релокантов ----------
+// Тексты — в guides.mjs (русский), guides-en.mjs и guides-sr.mjs. Языки — в GUIDE_LANGS.
+if (HAS_GUIDES) {
+  const guideDate = (d) => { const [y, m, dd] = d.split('-').map(Number); if (LANG === 'en') return `${dd} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`; if (LANG === 'sr') return `${dd}. ${['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'][m - 1]} ${y}.`; return `${dd} ${['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][m - 1]} ${y}`; };
   const distHref = (k, slug) => (districtsOf(byDeal[k]).some((d) => d.slug === slug) ? `/${DEAL[k].path}/${slug}/` : `/${DEAL[k].path}/`);
   // **жирный** и [текст](адрес); адрес вида rent:vracar — страница района в каталоге
   const inline = (t) => esc(t)
@@ -1343,7 +1370,7 @@ if (!EN) {
   write('gidy/index.html', page({
     title: `Гайды для релокантов: аренда, покупка и районы Белграда — ${BRAND}`,
     desc: 'Как снять квартиру в Белграде, как купить квартиру в Сербии и получить ВНЖ, какой район выбрать. Цены, налоги, договор и белый картон на 2026 год.',
-    url: '/gidy/', ruOnly: true,
+    url: '/gidy/', langs: GUIDE_LANGS,
     jsonld: [crumbsLd(hub), {
       '@context': 'https://schema.org', '@type': 'ItemList', name: 'Гайды для релокантов',
       itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/gidy/${g.slug}/`), name: g.h1 })),
@@ -1353,7 +1380,7 @@ if (!EN) {
 <section class="block block-tight"><div class="wrap">${guideCards()}</div></section>
 ${leadForm()}`,
   }));
-  addUrl('/gidy/', GUIDES.map((g) => g.updated).sort().pop(), true);
+  addUrl('/gidy/', GUIDES.map((g) => g.updated).sort().pop(), GUIDE_LANGS);
 
   for (const g of GUIDES) {
     const url = `/gidy/${g.slug}/`;
@@ -1362,7 +1389,7 @@ ${leadForm()}`,
     const sources = GUIDE_SOURCES[g.slug] || [];
     const body = `<section class="page-head"><div class="wrap">${crumbs(its)}
   <h1>${esc(g.h1)}</h1>
-  <p class="guide-meta">Обновлено <time datetime="${g.updated}">${ruDate(g.updated)}</time> · ${esc(BRAND)}, агентство недвижимости в Белграде</p>
+  <p class="guide-meta">Обновлено <time datetime="${g.updated}">${guideDate(g.updated)}</time> · ${esc(BRAND)}, агентство недвижимости в Белграде</p>
   <p class="page-lead">${inline(g.lead)}</p>
 </div></section>
 <div class="wrap svc-page">
@@ -1370,7 +1397,7 @@ ${leadForm()}`,
     <nav class="guide-toc" aria-label="Содержание"><p class="h-small">Содержание</p><ol>${g.sections.map((s) => `<li><a href="#${s.id}">${esc(s.h)}</a></li>`).join('')}${g.faq?.length ? '<li><a href="#voprosy">Частые вопросы</a></li>' : ''}</ol></nav>
     ${g.sections.map((s) => `<section class="obj-sec" id="${s.id}"><h2>${esc(s.h)}</h2>${s.blocks.map(block).join('')}</section>`).join('\n    ')}
     ${g.faq?.length ? `<section class="obj-sec" id="voprosy"><h2>Частые вопросы</h2><div class="acc">${g.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}${ICON.chevron}</summary><p>${inline(a)}</p></details>`).join('')}</div></section>` : ''}
-    <section class="obj-sec guide-cta"><h2>${esc(g.cta.h)}</h2><p>${esc(BRAND)} (номер в Реестре посредников ${esc(L.registry)}). ${esc(g.cta.p)}</p>
+    <section class="obj-sec guide-cta"><h2>${esc(g.cta.h)}</h2><p>${esc(BRAND)} (${esc(tstr('номер в Реестре посредников'))} ${esc(L.registry)}). ${esc(g.cta.p)}</p>
       <p class="guide-cta-btns"><a class="btn btn-dark" href="#podbor">Оставить заявку</a>${waDigits ? `<a class="btn btn-line" href="https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}" rel="noopener">${ICON.wa}WhatsApp</a>` : ''}<a class="btn btn-line" href="https://t.me/${esc(SITE.tg)}?text=${encodeURIComponent(msg)}" rel="noopener">${ICON.tg}Telegram</a></p></section>
     ${sources.length ? `<section class="obj-sec guide-sources"><h2 class="h-small">Источники</h2><ul>${sources.map(([t, h]) => `<li><a href="${esc(h)}" rel="noopener nofollow">${esc(t)}</a></li>`).join('')}</ul><p class="muted small-note">Цифры — ориентир на дату обновления. Перед сделкой уточняйте актуальные условия у агента.</p></section>` : ''}
   </article>
@@ -1389,7 +1416,7 @@ ${leadForm(g.cta.h, g.deal)}
     write(url.slice(1) + 'index.html', page({
       title: `${g.title} — ${BRAND}`,
       desc: g.desc,
-      url, ruOnly: true, ogType: 'article',
+      url, langs: GUIDE_LANGS, ogType: 'article',
       image: '/assets/hero.jpg',
       head: `<meta property="article:modified_time" content="${g.updated}">`,
       jsonld: [crumbsLd(its), {
@@ -1402,7 +1429,7 @@ ${leadForm(g.cta.h, g.deal)}
       }, ...(g.faq?.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) }] : [])],
       body,
     }));
-    addUrl(url, g.updated, true);
+    addUrl(url, g.updated, GUIDE_LANGS);
   }
 }
 
@@ -1418,16 +1445,25 @@ if (EN) {
   process.exit(0);
 }
 // Карта сайта: каждая страница на всех языках, с указанием альтернативных версий (hreflang)
-const alt = (u) => LANGS.map((lng) => `<xhtml:link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, u.url))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE.url + u.url)}"/>`;
+const alt = (u) => u.langs.map((lng) => `<xhtml:link rel="alternate" hreflang="${HL[lng]}" href="${esc(SITE.url + langUrl(lng, u.url))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE.url + u.url)}"/>`;
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${sitemap.flatMap((u) => (u.ruOnly ? [`<url><loc>${esc(SITE.url + u.url)}</loc><lastmod>${esc(u.lastmod)}</lastmod></url>`] : [
-    ...LANGS.map((lng) => `<url><loc>${esc(SITE.url + langUrl(lng, u.url))}</loc><lastmod>${esc(u.lastmod)}</lastmod>${alt(u)}</url>`),
-  ])).join('\n')}
+${sitemap.flatMap((u) => u.langs.map((lng) => `<url><loc>${esc(SITE.url + langUrl(lng, u.url))}</loc><lastmod>${esc(u.lastmod)}</lastmod>${alt(u)}</url>`)).join('\n')}
 </urlset>
 `);
 // Карта «номер объекта → адрес страницы»: worker.js по ней перенаправляет (301) старые и изменившиеся адреса
 write('obekt-map.json', JSON.stringify(Object.fromEntries(LISTINGS.map((l) => [l.id, l.slug]))));
+// Снятые объекты: «номер → раздел/район». worker.js отправляет старый адрес (301) на страницу района.
+// Район указывается, только если в нём сейчас есть объекты по этой сделке, иначе — общий раздел.
+{
+  const live = new Set(LISTINGS.map((l) => l.id));
+  const open = new Set(['rent', 'sale'].flatMap((k) => districtsOf(byDeal[k]).map((d) => `${k}/${d.slug}`)));
+  const gone = Object.entries(read('data/known.json', {})).filter(([id]) => !live.has(id)).map(([id, v]) => {
+    const deal = v.split('/')[0];
+    return [id, open.has(v) ? v.replace(deal, DEAL[deal].path) : DEAL[deal].path];
+  });
+  write('gone-map.json', JSON.stringify(Object.fromEntries(gone)));
+}
 // CRM (/crm/, закрыт логином в worker.js): страницы из папки crm/ и база объектов для поиска
 if (fs.existsSync(path.join(ROOT, 'crm'))) fs.cpSync(path.join(ROOT, 'crm'), path.join(OUT, 'crm'), { recursive: true });
 write('crm/objects.json', JSON.stringify({
@@ -1452,6 +1488,7 @@ ${SERVICES.map((x) => `- [${x.h1}](${abs(`/uslugi/${x.slug}/`)})`).join('\n')}
 
 ## Гайды для релокантов
 ${GUIDES.map((g) => `- [${g.title}](${abs(`/gidy/${g.slug}/`)}): ${g.desc}`).join('\n')}
+${GUIDES_EN.GUIDES.map((g) => `- [${g.title}](${SITE.url}/en/gidy/${g.slug}/): ${g.desc}`).join('\n')}
 
 ## Разделы
 - [Аренда](${abs('/arenda/')}): ${objects(byDeal.rent.length)}
@@ -1461,7 +1498,7 @@ ${COLLECTIONS.map((c) => `- [${c.title}](${abs(`/podborki/${c.slug}/`)}): ${obje
 ## Районы
 ${['rent', 'sale'].flatMap((k) => districtsOf(byDeal[k]).map((d) => `- [${k === 'rent' ? 'Аренда' : 'Продажа'}: ${d.name}](${abs(`/${DEAL[k].path}/${d.slug}/`)}): ${objects(d.items.length)}`)).join('\n')}
 `);
-write('_headers', `/assets/*\n  Cache-Control: public, max-age=300\n/photos/*\n  Cache-Control: public, max-age=2592000\n`);
+write('_headers', `/assets/*\n  Cache-Control: public, max-age=300\n/photos/*\n  Cache-Control: public, max-age=2592000\n/data/*\n  X-Robots-Tag: noindex\n`);
 
 console.log(`Готово: ${LISTINGS.length} объектов, ${sitemap.length} страниц в sitemap, папка dist/`);
 
