@@ -320,8 +320,13 @@ async function crm(request, env, url) {
 const CANONICAL_HOST = 'maxisgroup-serbia.com';
 
 let objMap = null; // номер объекта -> адрес страницы (dist/obekt-map.json)
+// Номер объекта в начале адреса: «ho-5425…», «fz-6a93…», «og-03-49…»
+function byListingId(map, slug) {
+  const p = slug.split('-');
+  return map?.[p.slice(0, 2).join('-')] || map?.[p.slice(0, 3).join('-')] || null;
+}
 async function objectRedirect(request, env, url) {
-  const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/obekt\/([a-z]{2}-\d+)/);
+  const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/obekt\/([a-z]{2}-[a-z0-9-]+)/);
   if (!m) return null;
   const prefix = m[1] || '';
   if (!objMap) {
@@ -330,8 +335,14 @@ async function objectRedirect(request, env, url) {
       if (r.ok) objMap = await r.json();
     } catch (e) { /* карта недоступна: отдаём обычную 404 */ }
   }
-  const slug = objMap?.[m[2]];
+  const slug = byListingId(objMap, m[2]);
   return slug && url.pathname !== `${prefix}/obekt/${slug}/` ? Response.redirect(`${url.origin}${prefix}/obekt/${slug}/`, 301) : null;
+}
+
+// Страница каталога, которой больше нет (/arenda/vracar/stranica-9/ после сокращения списка): на первую страницу раздела
+function pageRedirect(url) {
+  const m = url.pathname.match(/^((?:\/(?:en|zh|tr|sr))?\/(?:arenda|prodazha)(?:\/[a-z0-9-]+)?)\/stranica-\d+\/?$/);
+  return m ? Response.redirect(`${url.origin}${m[1]}/`, 301) : null;
 }
 
 // Страница района, которой больше нет (объекты сданы или «район» был мусорным полем, например /arenda/luksuzan/):
@@ -342,11 +353,18 @@ function sectionRedirect(url) {
 }
 
 // Объявления, которого больше нет (аренда старше 30 дней убирается автоматически, scripts/prune-rent.mjs):
-// постоянный редирект в раздел аренды или продажи по слову в адресе, а не 404
-function goneListingRedirect(url) {
+// постоянный редирект на район объекта (dist/gone-map.json), а если район неизвестен — в раздел по слову в адресе
+let goneMap = null;
+async function goneListingRedirect(env, url) {
   const m = url.pathname.match(/^(\/(?:en|zh|tr|sr))?\/obekt\/([a-z0-9-]+)\/?$/);
   if (!m) return null;
-  const section = /(^|-)(izdavanje|arenda)(-|$)/.test(m[2]) ? 'arenda' : /(^|-)(prodaja|prodazha)(-|$)/.test(m[2]) ? 'prodazha' : null;
+  if (!goneMap) {
+    try {
+      const r = await env.ASSETS.fetch(new Request(`${url.origin}/gone-map.json`));
+      if (r.ok) goneMap = await r.json();
+    } catch (e) { /* карта недоступна: ниже раздел по слову в адресе */ }
+  }
+  const section = byListingId(goneMap, m[2]) || (/(^|-)(izdavanje|arenda)(-|$)/.test(m[2]) ? 'arenda' : /(^|-)(prodaja|prodazha)(-|$)/.test(m[2]) ? 'prodazha' : null);
   return section ? Response.redirect(`${url.origin}${m[1] || ''}/${section}/`, 301) : null;
 }
 
@@ -407,7 +425,7 @@ export default {
     if (url.pathname === '/api/lead') return lead(request, env, ctx);
     if (url.pathname === '/api/src-check' && read) return sourceCheck(request, env, url, ctx);
     const res = await env.ASSETS.fetch(request);
-    if (res.status === 404 && read) return (await objectRedirect(request, env, url)) || sectionRedirect(url) || goneListingRedirect(url) || res;
+    if (res.status === 404 && read) return (await objectRedirect(request, env, url)) || pageRedirect(url) || sectionRedirect(url) || (await goneListingRedirect(env, url)) || res;
     return res;
   },
 };

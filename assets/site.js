@@ -150,13 +150,28 @@
   if (cat) {
     const form = cat.querySelector('[data-filter]');
     const box = cat.querySelector('[data-cards]');
-    const cards = [...box.children];
+    let cards = [...box.children];
     const found = cat.querySelector('[data-found]');
     const empty = cat.querySelector('[data-empty]');
     const more = cat.querySelector('[data-more]');
     const sort = cat.querySelector('[data-sort]');
     const mapBox = cat.querySelector('[data-map]');
-    const PAGE = 12;
+    const pager = cat.querySelector('[data-pager]');
+    // Большой каталог разбит на страницы: в разметке только часть карточек, остальные лежат в data-all
+    const PAGE = cat.dataset.all ? 24 : 12;
+    const total = +cat.dataset.total || cards.length;
+    const base = cat.dataset.base || location.pathname;
+    let full = !cat.dataset.all;
+    let loading = null;
+    const loadAll = () => (loading ||= fetch(cat.dataset.all).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+      box.innerHTML = d.html;
+      cards = [...box.children];
+      full = true;
+      $$('[data-slider]', box).forEach(bindSlider);
+      paintFavs();
+      paintCur();
+      return true;
+    }).catch(() => { loading = null; return false; }));
     let shown = PAGE;
     let view = 'list';
     let visible = cards;
@@ -202,6 +217,19 @@
       const notfirst = form.querySelector('input[name="notfirst"]')?.checked, notlast = form.querySelector('input[name="notlast"]')?.checked;
       const deal = f.deal ? (form.querySelector('input[name="deal"]:checked')?.value || '') : '';
       const min = toEur(num(f.min.value)), max = toEur(num(f.max.value)), amin = num(f.amin.value), amax = num(f.amax.value);
+      const plain = !(deal || typeParam || dists.length || rooms.length || feats.length || furn || notfirst || notlast || min || max || amin || amax) && sort.value === 'new' && view !== 'map';
+      if (!full && (!plain || shown > PAGE)) {
+        more.disabled = true;
+        found.textContent = T4('Загружаем объекты…', 'Loading listings…', '正在加载房源…', 'İlanlar yükleniyor…', 'Učitavam oglase…');
+        loadAll().then((ok) => {
+          more.disabled = false;
+          if (ok) apply(false);
+          else found.textContent = T4('Не удалось загрузить объекты. Проверьте интернет и попробуйте ещё раз.', 'The listings did not load. Check your connection and try again.', '房源未能加载。请检查网络后重试。', 'İlanlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.', 'Oglasi nisu učitani. Proverite vezu i pokušajte ponovo.');
+        });
+        labels();
+        return;
+      }
+      if (pager) pager.hidden = full;
       visible = cards.filter((c) => {
         const p = +c.dataset.price, a = +c.dataset.area;
         return (!deal || c.dataset.deal === deal)
@@ -226,10 +254,11 @@
       cards.forEach((c) => { c.hidden = true; });
       visible.forEach((c, i) => { box.appendChild(c); c.hidden = view !== 'map' && i >= shown; });
       cards.filter((c) => !set.has(c)).forEach((c) => box.appendChild(c));
-      found.textContent = `${T('Найдено', 'Found')}: ${objects(visible.length)}`;
+      const count = full ? visible.length : total;
+      found.textContent = `${T('Найдено', 'Found')}: ${objects(count)}`;
       empty.hidden = visible.length > 0;
-      more.hidden = view === 'map' || visible.length <= shown;
-      if (!more.hidden) more.textContent = T4(`Показать ещё ${Math.min(PAGE, visible.length - shown)} из ${visible.length - shown}`, `Show ${Math.min(PAGE, visible.length - shown)} more of ${visible.length - shown}`, `再显示 ${Math.min(PAGE, visible.length - shown)} 套（剩余 ${visible.length - shown} 套）`, `${visible.length - shown} ilandan ${Math.min(PAGE, visible.length - shown)} tane daha göster`, `Prikaži još ${Math.min(PAGE, visible.length - shown)} od ${visible.length - shown}`);
+      more.hidden = view === 'map' || count <= shown || (!full && +cat.dataset.page > 1);
+      if (!more.hidden) more.textContent = T4(`Показать ещё ${Math.min(PAGE, count - shown)} из ${count - shown}`, `Show ${Math.min(PAGE, count - shown)} more of ${count - shown}`, `再显示 ${Math.min(PAGE, count - shown)} 套（剩余 ${count - shown} 套）`, `${count - shown} ilandan ${Math.min(PAGE, count - shown)} tane daha göster`, `Prikaži još ${Math.min(PAGE, count - shown)} od ${count - shown}`);
       labels();
       if (view === 'map') drawMap();
       // адрес страницы
@@ -245,7 +274,7 @@
       ['min', 'max', 'amin', 'amax'].forEach((k) => { if (num(f[k].value)) u.set(k, num(f[k].value)); });
       if (s !== 'new') u.set('sort', s);
       if (view !== 'list') u.set('view', view);
-      history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
+      history.replaceState(null, '', (full ? base : location.pathname) + (u.toString() ? `?${u}` : ''));
     }
 
     function setView(v) {

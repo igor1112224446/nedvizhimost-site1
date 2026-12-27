@@ -34,6 +34,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Запомнить районы объектов
+        # по этой записи старый адрес снятого объекта ведёт на страницу его района
+        run: node scripts/record-known.mjs
       - name: Убрать аренду старше 30 дней
         id: prune
         run: node scripts/prune-rent.mjs
@@ -74,7 +77,7 @@ jobs:
         run: |
           git config user.name "Robot sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse data/robot-sync.json data/source-check.json data/source-urls.json
+          git add --sparse data/robot-sync.json data/source-check.json data/source-urls.json data/known.json
           git diff --cached --quiet && exit 0
           git commit -m "Объекты: отметки робота и проверки [skip ci]"
           for i in 1 2 3; do

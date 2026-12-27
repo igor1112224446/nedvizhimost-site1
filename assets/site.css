@@ -195,6 +195,13 @@ p { margin: 0; }
 .cards-grid .card-price, .cards.is-grid .card-price { font-size: 22px; }
 
 .more { display: flex; justify-content: center; padding-top: 36px; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 28px; }
+.pager[hidden] { display: none; }
+.pager a, .pager span { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.pager a { border: 1px solid var(--line-2); text-decoration: none; }
+.pager a:hover { border-color: var(--ink); }
+.pager [aria-current] { border: 1px solid var(--ink); font-weight: 600; }
+.pager .pager-gap { min-width: 16px; color: var(--muted); }
 .empty { padding: 48px 0; color: var(--ink-2); }
 
 /* карта */
