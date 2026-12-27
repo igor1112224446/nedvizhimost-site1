@@ -1,5 +1,6 @@
 {
- "checked": "2026-12-26",
+ "checked": "2026-12-27",
+ "urlsBackfilled": "2026-12-27",
  "stats": {
   "kp": {
    "checked": 203,
@@ -12,7 +13,8 @@
    "checked": 616,
    "live": 0,
    "gone": 0,
-   "unknown": 616
+   "unknown": 616,
+   "stopped": true
   },
   "og": {
    "checked": 50,
@@ -27,168 +29,5 @@
    "unknown": 0
   }
  },
- "misses": {
-  "og-03-4032409": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
-  },
-  "og-03-4031282": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
-  },
-  "og-03-4029993": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
-  },
-  "og-03-4025111": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
-  },
-  "og-03-4017620": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
-  },
-  "fz-6b281634d1ff323b340125d5": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b22875ab5ae937a7b04db8a": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b23dc6a0a91292a5705487c": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b2103b3bee34abf80077d06": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b1e2290dd7c53810008c333": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b1ea3687e75abe0ef0d3a03": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b1a61b217401761bc03b0f3": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b16eb8380621cbe0d0cce56": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b15ececdeb2f353e4096f74": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b13de301e01248e9b03df56": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b117183c892cb2a570ae1a9": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b104ceb74c193502c0a4610": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b104722dbf2a9170609981f": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b0fd8e027e5af5320083ba3": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b0c9e39979b1c7b520b5c39": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b0b4f3fcefa6246f90298e5": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6a131da57cba36f50205b7ce": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6abe9cda75df7b47090bb9ac": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b0ad82ac53b4232c806be3e": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6b046251a611f3bdd303679f": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6ac89ed57c2d1e8c4f056dab": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  },
-  "fz-6aba454ba17c9e64460f8a78": {
-   "n": 1,
-   "first": "2026-12-26",
-   "last": "2026-12-26",
-   "why": "4zida: «Traženi oglas ne postoji»"
-  }
- }
+ "misses": {}
 }
