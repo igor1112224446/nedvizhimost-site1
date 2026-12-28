@@ -1,33 +1,40 @@
 {
- "checked": "2026-12-27",
+ "checked": "2026-12-28",
  "urlsBackfilled": "2026-12-27",
  "stats": {
   "kp": {
-   "checked": 203,
+   "checked": 233,
    "live": 0,
    "gone": 0,
-   "unknown": 203,
+   "unknown": 233,
    "stopped": true
   },
   "ho": {
-   "checked": 616,
+   "checked": 642,
    "live": 0,
    "gone": 0,
-   "unknown": 616,
+   "unknown": 642,
    "stopped": true
   },
   "og": {
-   "checked": 50,
+   "checked": 46,
    "live": 45,
-   "gone": 5,
+   "gone": 1,
    "unknown": 0
   },
   "fz": {
-   "checked": 245,
-   "live": 223,
-   "gone": 22,
+   "checked": 226,
+   "live": 226,
+   "gone": 0,
    "unknown": 0
   }
  },
- "misses": {}
+ "misses": {
+  "og-03-4017678": {
+   "n": 1,
+   "first": "2026-12-28",
+   "last": "2026-12-28",
+   "why": "перевод в /nekretnine/izdavanje-stanova"
+  }
+ }
 }
