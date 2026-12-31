@@ -1,5 +1,863 @@
 [
  {
+  "id": "og-03-4044528",
+  "slug": "og-03-4044528-izdavanje-stan-knez-mihailova",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: двухкомнатная квартира, 60 м², Кнез Михаилова, Старый город",
+  "kind": "двухкомнатная квартира",
+  "price": 1100,
+  "area": 60,
+  "rooms": 2,
+  "city": "Белград",
+  "district": "Старый город",
+  "districtSlug": "stari-grad",
+  "location": "Кнез Михаилова",
+  "street": "Марсала Бирюзова",
+  "geo": null,
+  "facts": [
+   [
+    "Площадь",
+    "60 м²"
+   ],
+   [
+    "Комнат",
+    "2"
+   ],
+   [
+    "Этаж",
+    "2-й"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [
+   "парковка",
+   "гараж",
+   "кондиционер"
+  ],
+  "text": "Сдаётся двухкомнатная квартира площадью 60 м² в районе Кнез Михаилова. Аренда 1 100 € в месяц.",
+  "originalLang": "sr",
+  "original": "Izdaje se potpuno renoviran i namešten stan površine 60 m², smešten u ulici Maršala Birjuzova, u samom centru Beograda, u neposrednoj blizini Knez Mihailove ulice.\n\nStan se nalazi na 2. spratu uredne stambene zgrade od ukupno 5 spratova. Odlikuju ga odlična lokacija, funkcionalan prostor i kompletna opremljenost, a budućim zakupcima pruža udobnost i sve uslove za prijatan boravak.\n\nKarakteristike stana:\n\n- Površina: 60 m²\n\n- Sprat: 2. od ukupno 5 spratova\n\n- Potpuno renoviran\n\n- Kompletno namešten i opremljen\n\n- Centralno grejanje\n\n- Dva klima-uređaja\n\n- Terasa i lođa\n\n- Internet\n\n- Garaža\n\nStan je odmah useljiv. Dodatna garnitura i detalji za opremanje stižu u naredne dve nedelje.\n\nPostoji mogućnost obezbeđivanja potrebne dokumentacije za strane državljane, uključujući prijavu boravka (beli karton).\n\nLokacija je jedna od najatraktivnijih u Beogradu, sa Knez Mihailovom ulicom, brojnim restoranima, kafićima, prodavnicama i svim važnim sadržajima u neposrednoj blizini.\n\nCena zakupa: 1.100 € mesečno.\n\nKontakt osoba: Miloš\n\nTelefon: +381 62 864 0197",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "og-03-4044446",
+  "slug": "og-03-4044446-izdavanje-stan-mirijevo-iii",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: однокомнатная квартира, 38 м², Мириево ИИИ, Звездара",
+  "kind": "однокомнатная квартира",
+  "price": 280,
+  "area": 38,
+  "rooms": 1,
+  "city": "Белград",
+  "district": "Звездара",
+  "districtSlug": "zvezdara",
+  "location": "Мириево ИИИ",
+  "street": "",
+  "geo": null,
+  "facts": [
+   [
+    "Площадь",
+    "38 м²"
+   ],
+   [
+    "Комнат",
+    "1"
+   ],
+   [
+    "Этаж",
+    "приземный"
+   ],
+   [
+    "Отопление",
+    "электрическое"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [
+   "депозит"
+  ],
+  "text": "Сдаётся однокомнатная квартира площадью 38 м² в районе Мириево ИИИ. Аренда 280 € в месяц.",
+  "originalLang": "sr",
+  "original": "SLOBODNO OD 2. JANUARA\n\n \n\nIzdaje se stan u Mirijevu 3, kod okretnice, bus 79,27,20,74...\n\nStan je bivsi lokal u prizelju od 38m2. Stan je za 1 osobu, nepusaca, bez kucnih ljubimaca.\n\nNa duze. Depozit obavezan",
+  "photos": 7,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425648218818",
+  "slug": "ho-5425648218818-izdavanje-stan-tosin-bunar",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: двухкомнатная квартира, 48 м², Тошин бунар, Новый Белград",
+  "kind": "двухкомнатная квартира",
+  "price": 750,
+  "area": 48,
+  "rooms": 2,
+  "city": "Белград",
+  "district": "Новый Белград",
+  "districtSlug": "novi-beograd",
+  "location": "Тошин бунар",
+  "street": "Тошин бунар",
+  "geo": {
+   "lat": 44.814601,
+   "lng": 20.390434
+  },
+  "facts": [
+   [
+    "Площадь",
+    "48 м²"
+   ],
+   [
+    "Комнат",
+    "2"
+   ],
+   [
+    "Этаж",
+    "2-й из 7"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ],
+   [
+    "Коммунальные",
+    "около 120 € в месяц"
+   ]
+  ],
+  "features": [
+   "депозит",
+   "не последний этаж",
+   "для некурящих",
+   "домофон",
+   "интернет",
+   "кондиционер",
+   "лифт",
+   "терраса",
+   "видеонаблюдение"
+  ],
+  "text": "Сдаётся двухкомнатная квартира площадью 48 м² в районе Тошин бунар. Аренда 750 € в месяц.",
+  "originalLang": "sr",
+  "original": "Izdajem namešten dvosoban apartman u kompleksu New Minel, Tošin bunar, Novi Beograd. 48 m2, drugi sprat, lift. Ulica i zgrada su mirne.\n\nDnevna soba, kuhinja, odvojena spavaća soba, kupatilo i terasa. Nameštaj i bela tehnika su kompletni. Posteljina i posuđe nisu uključeni.\n\nUseljiv od 11. januara 2027.\n\nKirija: 750 € mesečno\nRežije: 120 € mesečno, fiksno cele godine (struja, voda, Infostan i internet)\nDepozit: 1500 €\nZakup: 12 meseci, uz ugovor i zapisnik o primopredaji\n\nNajviše dve osobe. Pušenje samo na terasi. Ljubimac po dogovoru, uz poseban depozit. Moguć je i zakup na firmu, uz fakturu.\n\nDirektno od vlasnika, bez agencijske provizije. Napišite u poruci ko bi stanovao, od kog datuma i na koliko dugo.\n\nENGLISH: Furnished one-bedroom apartment in New Minel, 48 m2, 2nd floor, lift, terrace. Available from 11 January 2027. Rent EUR 750 + EUR 120 fixed utilities (electricity, water, heating and building charges, internet). Deposit EUR 1500. 12-month lease, maximum two people, smoking on the terrace only. Company lease possible. No agency fee.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-6b355812fa162cfd740361a3",
+  "slug": "fz-6b355812fa162cfd740361a3-izdavanje-stan-cubura",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: двухкомнатная квартира, 55 м², Чубура, Врачар",
+  "kind": "двухкомнатная квартира",
+  "price": 650,
+  "area": 55,
+  "rooms": 2,
+  "city": "Белград",
+  "district": "Врачар",
+  "districtSlug": "vracar",
+  "location": "Чубура",
+  "street": "Светолика Ранковича",
+  "geo": {
+   "lat": 44.7954347,
+   "lng": 20.4814915
+  },
+  "facts": [
+   [
+    "Площадь",
+    "55 м²"
+   ],
+   [
+    "Комнат",
+    "2"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [
+   "кабельное ТВ"
+  ],
+  "text": "Сдаётся двухкомнатная квартира площадью 55 м² в районе Чубура. Аренда 650 € в месяц.",
+  "originalLang": "sr",
+  "original": "Dvosoban stan u zgradi za izdavanje, Namešteno, Čubura, 55 m2, na 1. spratu, ima lift. Stanje - Renovirano, Centralno, ima terasu, ima kupatilo.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-6b3552f1e014e42f5f0a5cf3",
+  "slug": "fz-6b3552f1e014e42f5f0a5cf3-izdavanje-stan-cvetanova-cuprija",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: студия, 30 м², Цветанова Чуприя, Звездара",
+  "kind": "студия",
+  "price": 500,
+  "area": 30,
+  "rooms": 0.5,
+  "city": "Белград",
+  "district": "Звездара",
+  "districtSlug": "zvezdara",
+  "location": "Цветанова Чуприя",
+  "street": "Цветанова Чуприя 109m",
+  "geo": {
+   "lat": 44.759709762694,
+   "lng": 20.518516568362
+  },
+  "facts": [
+   [
+    "Площадь",
+    "30 м²"
+   ],
+   [
+    "Комнат",
+    "студия"
+   ],
+   [
+    "Отопление",
+    "тепловой насос"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [],
+  "text": "Сдаётся студия площадью 30 м² в районе Цветанова Чуприя. Аренда 500 € в месяц.",
+  "originalLang": "sr",
+  "original": "Garsonjera u zgradi za izdavanje, Namešteno, Cvetanova Ćuprija, 30 m2, na 1. spratu, ima lift. Toplotna pumpa, ima kupatilo. Ima parking mesto u dvorištu.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-6b3539cdc5c0b70cb30e7a03",
+  "slug": "fz-6b3539cdc5c0b70cb30e7a03-izdavanje-stan-mirijevo",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: студия, 25 м², Мириево, Звездара",
+  "kind": "студия",
+  "price": 250,
+  "area": 25,
+  "rooms": 0.5,
+  "city": "Белград",
+  "district": "Звездара",
+  "districtSlug": "zvezdara",
+  "location": "Мириево",
+  "street": "Милича Од Мачве 12",
+  "geo": {
+   "lat": 44.783914449495,
+   "lng": 20.545345189083
+  },
+  "facts": [
+   [
+    "Площадь",
+    "25 м²"
+   ],
+   [
+    "Комнат",
+    "студия"
+   ],
+   [
+    "Отопление",
+    "норвежские радиаторы"
+   ],
+   [
+    "Мебель",
+    "частично меблирована"
+   ]
+  ],
+  "features": [
+   "кондиционер"
+  ],
+  "text": "Сдаётся студия площадью 25 м² в районе Мириево. Аренда 250 € в месяц.",
+  "originalLang": "sr",
+  "original": "Garsonjera u zgradi za izdavanje, Polunamešteno, Mirijevo, 25 m2, na visokom prizemlju, ima lift. Stanje - Novo, Norveški radijatori, ima terasu, ima kupatilo.",
+  "photos": 4,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-64b4df77cf506c6cc1044e0c",
+  "slug": "fz-64b4df77cf506c6cc1044e0c-izdavanje-stan-jajinci",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: студия, 30 м², Яйинци, Вождовац",
+  "kind": "студия",
+  "price": 250,
+  "area": 30,
+  "rooms": 0.5,
+  "city": "Белград",
+  "district": "Вождовац",
+  "districtSlug": "vozdovac",
+  "location": "Яйинци",
+  "street": "Земльорадничка 127 А",
+  "geo": {
+   "lat": 44.73334,
+   "lng": 20.48332
+  },
+  "facts": [
+   [
+    "Площадь",
+    "30 м²"
+   ],
+   [
+    "Комнат",
+    "студия"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [
+   "кондиционер"
+  ],
+  "text": "Сдаётся студия площадью 30 м² в районе Яйинци. Аренда 250 € в месяц.",
+  "originalLang": "sr",
+  "original": "Garsonjera u kući za izdavanje, Namešteno, Jajinci, 30 m2, na prizemlju. Centralno, ima terasu, ima kupatilo.",
+  "photos": 7,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-6b2e457b0040fdf4390ece85",
+  "slug": "fz-6b2e457b0040fdf4390ece85-izdavanje-stan-vojvode-stepe",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: трёхкомнатная квартира, 58 м², Войводе Степе, Вождовац",
+  "kind": "трёхкомнатная квартира",
+  "price": 600,
+  "area": 58,
+  "rooms": 3,
+  "city": "Белград",
+  "district": "Вождовац",
+  "districtSlug": "vozdovac",
+  "location": "Войводе Степе",
+  "street": "Войводе Степе 445B",
+  "geo": {
+   "lat": 44.752626662222,
+   "lng": 20.492766523949
+  },
+  "facts": [
+   [
+    "Площадь",
+    "58 м²"
+   ],
+   [
+    "Комнат",
+    "3"
+   ],
+   [
+    "Отопление",
+    "автономное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [],
+  "text": "Сдаётся трёхкомнатная квартира площадью 58 м² в районе Войводе Степе. Аренда 600 € в месяц.",
+  "originalLang": "sr",
+  "original": "Trosoban stan u zgradi za izdavanje, Namešteno, Vojvode Stepe, 58 m2, na 5. spratu, ima lift. Stanje - Novo, Etažno, ima terasu, ima kupatilo, ima toalet.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "fz-6b361e5c2c9301842909c0e3",
+  "slug": "fz-6b361e5c2c9301842909c0e3-izdavanje-stan-slavija",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: студия, 24 м², Славия, Врачар",
+  "kind": "студия",
+  "price": 700,
+  "area": 24,
+  "rooms": 0.5,
+  "city": "Белград",
+  "district": "Врачар",
+  "districtSlug": "vracar",
+  "location": "Славия",
+  "street": "Делиградска",
+  "geo": null,
+  "facts": [
+   [
+    "Площадь",
+    "24 м²"
+   ],
+   [
+    "Комнат",
+    "студия"
+   ],
+   [
+    "Отопление",
+    "кондиционер"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ]
+  ],
+  "features": [
+   "кондиционер"
+  ],
+  "text": "Сдаётся студия площадью 24 м² в районе Славия. Аренда 700 € в месяц.",
+  "originalLang": "sr",
+  "original": "Garsonjera u zgradi za izdavanje, Namešteno, Slavija, 24 m2, na 2. spratu. Stanje - luksuzno, Klima, ima kupatilo.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425648218814",
+  "slug": "ho-5425648218814-prodaja-stan-centar",
+  "deal": "sale",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Продажа: двухкомнатная квартира, 40 м², центр, Савски-Венац",
+  "kind": "двухкомнатная квартира",
+  "price": 170000,
+  "area": 40,
+  "rooms": 2,
+  "city": "Белград",
+  "district": "Савски-Венац",
+  "districtSlug": "savski-venac",
+  "location": "центр",
+  "street": "Светозара Марковича",
+  "geo": {
+   "lat": 44.80489,
+   "lng": 20.46541
+  },
+  "facts": [
+   [
+    "Площадь",
+    "40 м²"
+   ],
+   [
+    "Комнат",
+    "2"
+   ],
+   [
+    "Этаж",
+    "полуподвал из 1"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "старый фонд"
+   ]
+  ],
+  "features": [
+   "можно въехать сразу",
+   "есть право собственности",
+   "домофон",
+   "интернет",
+   "кабельное ТВ",
+   "кондиционер",
+   "горячая вода"
+  ],
+  "text": "Продаётся двухкомнатная квартира площадью 40 м² в районе центр. Цена 170 000 €.",
+  "originalLang": "sr",
+  "original": "PRODAJE SE RENOVIRAN, NAMEŠTEN STAN NA SLAVIJI – ODLIČNA LOKACIJA!\n\nNa prodaju kompletno renoviran i namešten stan na jednoj od najtraženijih lokacija u Beogradu – Slaviji.\n\nStan se nalazi na izuzetno dobroj lokaciji, u blizini svih važnih sadržaja, što ga čini idealnim kako za život, tako i za investiciju.\n\nStan je renoviran, funkcionalan, lepo uređen i prodaje se namešten, tako da je odmah useljiv, bez dodatnih ulaganja!\n\nOdlična povezanost, atraktivna lokacija i sve što je potrebno za udoban gradski život na dohvat ruke.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425647235682",
+  "slug": "ho-5425647235682-prodaja-stan-beograd-na-vodi",
+  "deal": "sale",
+  "type": "apartment",
+  "cat": "new",
+  "title": "Продажа: однокомнатная квартира, 41.12 м², Београд на води, Савски-Венац",
+  "kind": "однокомнатная квартира",
+  "price": 254900,
+  "area": 41.12,
+  "rooms": 1,
+  "city": "Белград",
+  "district": "Савски-Венац",
+  "districtSlug": "savski-venac",
+  "location": "Београд на води",
+  "street": "Херцеговачка",
+  "geo": {
+   "lat": 44.810019,
+   "lng": 20.44979
+  },
+  "facts": [
+   [
+    "Площадь",
+    "41.12 м²"
+   ],
+   [
+    "Комнат",
+    "1"
+   ],
+   [
+    "Этаж",
+    "6-й из 16"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ]
+  ],
+  "features": [
+   "не последний этаж",
+   "французский балкон",
+   "домофон",
+   "кондиционер",
+   "лифт",
+   "парковка",
+   "видеонаблюдение"
+  ],
+  "text": "Продаётся однокомнатная квартира площадью 41.12 м² в районе Београд на води. Цена 254 900 €.",
+  "originalLang": "sr",
+  "original": "BW VICTORIA – PREMIUM STUDIO 41,12 m² | BEOGRAD NA VODI | PRIVATNI BAZEN, SPA I TERETANA\n\nNa prodaju ekskluzivan studio apartman površine 41,12 m², smešten na šestom spratu prestižnog stambeno-poslovnog kompleksa BW VICTORIA, u okviru projekta Beograd na vodi.\n\nBW Victoria predstavlja jednu od atraktivnijih premium stambenih zgrada u ovom delu Beograda, sa pažljivo osmišljenim sadržajima koji stanarima pružaju visok nivo komfora i privatnosti.\n\nOSNOVNE KARAKTERISTIKE:\n\n- Površina: 41,12 m²\n- Struktura: studio apartman\n- Sprat: 6.\n- Stan broj 611\n- Zgrada: BW Victoria\n- Lokacija: Beograd na vodi\n- Pogled: grad\n- Novogradnja\n- Lift\n- Garažno mesto dostupno uz stan, uz mogućnost odvojene kupovine.\n\nEKSKLUZIVNI SADRŽAJI ZA STANARE:\n\nJedna od najvećih prednosti BW Victoria zgrade jeste bogat sadržaj namenjen isključivo stanarima:\n\n- Privatni bazen za stanare.\n- Moderna teretana.\n- Sauna i SPA sadržaji.\n- Prostorije za presvlačenje.\n- Reprezentativan lobi i prostor za prijem gostiju.\n- Uređen plato za odmor i sunčanje.\n- Dodatni sadržaji namenjeni komforu i svakodnevnom životu stanara.\n\nLOKACIJA I INVESTICIONI POTENCIJAL\n\nStan se nalazi u srcu Beograda na vodi, u neposrednoj blizini Savskog šetališta, restorana, kafića, prodavnica, poslovnih sadržaja i glavnih gradskih saobraćajnica.\n\nZahvaljujući Premium karakteru zgrade, sadržajima koje nudi i atraktivnoj lokaciji, nekretnina predstavlja odličan izbor kako za lično stanovanje tako i za investiciju i izdavanje.\n\nGARAŽNO MESTO\n\nUz stan postoji mogućnost kupovine garažnog mesta na nivou -1, broj 125.\n\nCENA:\n\n- Stan: 254.900 €\n- Garažno mesto: 42.000 €\n- Kupovina stana i garažnog mesta zajedno: 296.900 €\n\nMoguć dogovor za ozbiljne kupce.\n\nPRIMOPREDAJA: Očekivani termin primopredaje stana je sredina februara do početka marta 2027. godine.\nDirektna prodaja od vlasnika, bez posrednika i bez agencijske provizije\n\nDejan Janković\n+381 64 1819778",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425648217289",
+  "slug": "ho-5425648217289-izdavanje-stan-blok-65",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: однокомнатная квартира, 34 м², Блок 65, Новый Белград",
+  "kind": "однокомнатная квартира",
+  "price": 780,
+  "area": 34,
+  "rooms": 1,
+  "city": "Белград",
+  "district": "Новый Белград",
+  "districtSlug": "novi-beograd",
+  "location": "Блок 65",
+  "street": "Тошин бунар",
+  "geo": {
+   "lat": 44.812592,
+   "lng": 20.391239
+  },
+  "facts": [
+   [
+    "Площадь",
+    "34 м²"
+   ],
+   [
+    "Комнат",
+    "1"
+   ],
+   [
+    "Этаж",
+    "8-й из 10"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ],
+   [
+    "Коммунальные",
+    "около 110 € в месяц"
+   ]
+  ],
+  "features": [
+   "домофон",
+   "интернет",
+   "кабельное ТВ",
+   "кондиционер",
+   "лифт",
+   "лоджия",
+   "терраса",
+   "видеонаблюдение",
+   "депозит",
+   "не последний этаж",
+   "можно въехать сразу",
+   "для некурящих"
+  ],
+  "text": "Сдаётся однокомнатная квартира площадью 34 м² в районе Блок 65. Аренда 780 € в месяц.",
+  "originalLang": "sr",
+  "original": "Izdajem kompletno namešten i opremljen stan od 34 m² na 8. spratu zgrade Savada 3, u ulici Tošin bunar 181, na Novom Beogradu.\n\nStan čine svetla dnevna soba sa delom za spavanje, trpezarija povezana sa kuhinjom, kupatilo i lođa. Gleda na ulicu Tošin bunar, sa otvorenim pogledom i dosta zelenila preko puta.\n\nSoba: trpezarijski sto sa stolicama, bračni krevet, mali kauč, klub sto, trokrilni plakar, TV, klima\nKuhinja: ugradna ploča i rerna, mašina za sudove, kombinovani frižider\nKupatilo: kada, veš mašina, bojler\nOstalo: parket, električne roletne, interfon, centralno grejanje, lift\n\nU blizini su West 65, Airport City i železnička stanica Tošin bunar.\n\nUslovi:\nKirija: 780 € mesečno + režije\nDepozit: jedna mesečna kirija\nOdmah useljiv\nIzdaje se isključivo nepušačima, bez kućnih ljubimaca",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425648214145",
+  "slug": "ho-5425648214145-izdavanje-stan-mirijevo",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: двухкомнатная квартира, 40 м², Мириево, Звездара",
+  "kind": "двухкомнатная квартира",
+  "price": 500,
+  "area": 40,
+  "rooms": 2,
+  "city": "Белград",
+  "district": "Звездара",
+  "districtSlug": "zvezdara",
+  "location": "Мириево",
+  "street": "Руди Чаявеца 37",
+  "geo": {
+   "lat": 44.792754,
+   "lng": 20.541751
+  },
+  "facts": [
+   [
+    "Площадь",
+    "40 м²"
+   ],
+   [
+    "Комнат",
+    "2"
+   ],
+   [
+    "Этаж",
+    "высокий приземный из 4"
+   ],
+   [
+    "Отопление",
+    "автономное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ]
+  ],
+  "features": [
+   "депозит",
+   "не последний этаж",
+   "можно въехать сразу",
+   "для некурящих",
+   "подходит студентам",
+   "гараж",
+   "домофон",
+   "интернет",
+   "кондиционер",
+   "лифт",
+   "парковка",
+   "терраса",
+   "видеонаблюдение"
+  ],
+  "text": "Сдаётся двухкомнатная квартира площадью 40 м² в районе Мириево. Аренда 500 € в месяц.",
+  "originalLang": "sr",
+  "original": "Stan za izdavanje u mirnom delu Mirijeva.Opremljen sa novom belom tehnikom i namestajem.Garazno mesto ispod zgrade.Odmah useljiv.Samo poziv od 9.00 do 17.00.",
+  "photos": 8,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425635532105",
+  "slug": "ho-5425635532105-izdavanje-stan-dimitrija-tucovica",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: однокомнатная квартира, 24 м², Димитрия Туцовича, Звездара",
+  "kind": "однокомнатная квартира",
+  "price": 400,
+  "area": 24,
+  "rooms": 1,
+  "city": "Белград",
+  "district": "Звездара",
+  "districtSlug": "zvezdara",
+  "location": "Димитрия Туцовича",
+  "street": "Димитрие Туцовича 108",
+  "geo": {
+   "lat": 44.802746,
+   "lng": 20.490024
+  },
+  "facts": [
+   [
+    "Площадь",
+    "24 м²"
+   ],
+   [
+    "Комнат",
+    "1"
+   ],
+   [
+    "Этаж",
+    "5-й"
+   ],
+   [
+    "Отопление",
+    "автономное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ],
+   [
+    "Состояние",
+    "люкс"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ]
+  ],
+  "features": [
+   "депозит",
+   "не последний этаж",
+   "можно въехать сразу",
+   "домофон",
+   "кондиционер",
+   "лифт",
+   "терраса"
+  ],
+  "text": "Сдаётся однокомнатная квартира площадью 24 м² в районе Димитрия Туцовича. Аренда 400 € в месяц.",
+  "originalLang": "sr",
+  "original": "Stan je kompletno namešten i odmah useljiv!",
+  "photos": 7,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
+  "id": "ho-5425646424743",
+  "slug": "ho-5425646424743-izdavanje-stan-zeleznik",
+  "deal": "rent",
+  "type": "apartment",
+  "cat": "flat",
+  "title": "Аренда: однокомнатная квартира, 30 м², Железник, Чукарица",
+  "kind": "однокомнатная квартира",
+  "price": 350,
+  "area": 30,
+  "rooms": 1,
+  "city": "Белград",
+  "district": "Чукарица",
+  "districtSlug": "cukarica",
+  "location": "Железник",
+  "street": "Радних акция",
+  "geo": {
+   "lat": 44.733915,
+   "lng": 20.376425
+  },
+  "facts": [
+   [
+    "Площадь",
+    "30 м²"
+   ],
+   [
+    "Комнат",
+    "1"
+   ],
+   [
+    "Этаж",
+    "1-й из 5"
+   ],
+   [
+    "Отопление",
+    "центральное"
+   ],
+   [
+    "Мебель",
+    "с мебелью"
+   ],
+   [
+    "Состояние",
+    "после ремонта"
+   ],
+   [
+    "Дом",
+    "дом современной постройки"
+   ],
+   [
+    "Коммунальные",
+    "около 40 € в месяц"
+   ]
+  ],
+  "features": [
+   "депозит",
+   "можно с животными",
+   "не последний этаж",
+   "можно въехать сразу",
+   "подходит студентам",
+   "домофон",
+   "интернет",
+   "кондиционер",
+   "терраса"
+  ],
+  "text": "Сдаётся однокомнатная квартира площадью 30 м² в районе Железник. Аренда 350 € в месяц.",
+  "originalLang": "sr",
+  "original": "Izdajem nov namešten stan u zgradi u centru Železnika.Depozit obavezan.",
+  "photos": 6,
+  "added": "2026-12-31",
+  "updated": "2026-12-31"
+ },
+ {
   "id": "ho-5425648214016",
   "slug": "ho-5425648214016-izdavanje-stan-mirijevo",
   "deal": "rent",
@@ -46738,52 +47596,6 @@
   "updated": "2026-12-16"
  },
  {
-  "id": "og-03-4020241",
-  "slug": "og-03-4020241-izdavanje-stan-centar",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: трёхкомнатная квартира, 58 м², центр, Земун",
-  "kind": "трёхкомнатная квартира",
-  "price": 700,
-  "area": 58,
-  "rooms": 3,
-  "city": "Белград",
-  "district": "Земун",
-  "districtSlug": "zemun",
-  "location": "центр",
-  "street": "Мирослава Тирша",
-  "geo": null,
-  "facts": [
-   [
-    "Площадь",
-    "58 м²"
-   ],
-   [
-    "Комнат",
-    "3"
-   ],
-   [
-    "Этаж",
-    "3-й"
-   ],
-   [
-    "Мебель",
-    "с мебелью"
-   ]
-  ],
-  "features": [
-   "депозит",
-   "кондиционер"
-  ],
-  "text": "Сдаётся трёхкомнатная квартира площадью 58 м² в районе центр. Аренда 700 € в месяц.",
-  "originalLang": "sr",
-  "original": "Na jednoj od najpoželjnijih lokacija, u neposrednoj blizini Zemunskog parka i Dunavskog keja, izdaje se komforan i izuzetno svetao trosoban stan, idealan za porodično stanovanje.\n\nStan se nalazi na III spratu kvalitetne starogradnje, trostrano je orijentisan, što mu obezbeđuje obilje prirodne svetlosti i prijatan ambijent tokom čitavog dana.\n\nFunkcionalan raspored obuhvata ulazni hodnik, kupatilo i prostran open-space prostor koji objedinjuje dnevni boravak, kuhinju i trpezariju, garderober, kao i dve zasebne spavaće sobe.\n\nPosebnu pogodnost predstavlja izuzetno bogata opremljenost: mašina za pranje i mašina za sušenje veša, mašina za pranje sudova, frižider, zamrzivač, kao i kompletna bela tehnika i manji kućni aparati. U jednoj spavaćoj sobi je bračni krevet, u drugoj ležaj na razvlačenje, dok je komforna ugaona garnitura u dnevnom boravku takođe na razvlačenje.\n\nGrejanje je centralno, veoma kvalitetno i pruža visok nivo komfora tokom zimskih meseci.\n\nLokacija omogućava brz i jednostavan pristup svim važnim infrastrukturnim sadržajima – školama, vrtićima, prodavnicama, pijaci, restoranima, gradskom prevozu, kao i zelenim i rekreativnim zonama Zemuna.\n\nMoguća korekcija cene za ozbiljne zakupce na duži vremenski period.\n\nMesečni režijski troškovi iznose oko 120 EUR, uz dodatni trošak električne energije prema utrošku.\n\nNekretnina koja objedinjuje odličnu lokaciju, kvalitetnu gradnju, funkcionalnost i kompletnu opremljenost – odličan izbor za one koji traže udoban porodični dom u samom srcu Zemuna. \n\nZa dodatne informacije i zakazivanje obilaska pozovite!\n\nUslužan oglas!",
-  "photos": 8,
-  "added": "2026-12-16",
-  "updated": "2026-12-16"
- },
- {
   "id": "ho-5425647083184",
   "slug": "ho-5425647083184-izdavanje-stan-kaludjerica",
   "deal": "rent",
@@ -48238,57 +49050,6 @@
   "text": "Сдаётся 1,5-комнатная квартира площадью 41 м² в районе Крунски венац. Аренда 750 € в месяц.",
   "originalLang": "sr",
   "original": "Izuzetan, dvostrano orijentisan, potpuno renoviran stan sa odvojenom spavaćom sobom, walk in closet, električne roletne, hrastov parket, SBB, CG, mirna zgrada, sunčan i svetao, klima, drugi sprat, lift, terasa. Između Pravnog fakulteta i Muzeja Nikole Tesle.",
-  "photos": 8,
-  "added": "2026-12-16",
-  "updated": "2026-12-16"
- },
- {
-  "id": "og-03-4019959",
-  "slug": "og-03-4019959-izdavanje-stan-medakovic-ii",
-  "deal": "rent",
-  "type": "apartment",
-  "cat": "flat",
-  "title": "Аренда: студия, 25 м², Медакович ИИ, Вождовац",
-  "kind": "студия",
-  "price": 250,
-  "area": 25,
-  "rooms": 0.5,
-  "city": "Белград",
-  "district": "Вождовац",
-  "districtSlug": "vozdovac",
-  "location": "Медакович ИИ",
-  "street": "Растка Петровича 31",
-  "geo": null,
-  "facts": [
-   [
-    "Площадь",
-    "25 м²"
-   ],
-   [
-    "Комнат",
-    "студия"
-   ],
-   [
-    "Этаж",
-    "4-й"
-   ],
-   [
-    "Отопление",
-    "электрическое"
-   ],
-   [
-    "Мебель",
-    "с мебелью"
-   ]
-  ],
-  "features": [
-   "депозит",
-   "терраса",
-   "кабельное ТВ"
-  ],
-  "text": "Сдаётся студия площадью 25 м² в районе Медакович ИИ. Аренда 250 € в месяц.",
-  "originalLang": "sr",
-  "original": "IZDAJE SE NAMEŠTENA GARSONJERA – 25 m²\n\nIzdaje se lepo uređena i kompletno nameštena garsonjera površine 25 m², smeštena na 4. spratu stambene zgrade.\n\nGarsonjera je funkcionalno opremljena i pruža sve što je potrebno za udoban i prijatan boravak. Stan je spreman za useljenje.\n\nZa sve dodatne informacije, kao i dogovor oko razgledanja stana, možete se javiti putem telefona.\n\nDirektno od vlasnika.\n\n065 551 92 44",
   "photos": 8,
   "added": "2026-12-16",
   "updated": "2026-12-16"

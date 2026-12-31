@@ -1,24 +1,24 @@
 {
- "checked": "2026-12-30",
+ "checked": "2026-12-31",
  "urlsBackfilled": "2026-12-27",
  "stats": {
   "ho": {
-   "checked": 707,
+   "checked": 724,
    "live": 0,
    "gone": 0,
-   "unknown": 707,
+   "unknown": 724,
    "stopped": true
   },
-  "fz": {
-   "checked": 259,
-   "live": 259,
-   "gone": 0,
-   "unknown": 0
-  },
   "og": {
-   "checked": 48,
-   "live": 46,
-   "gone": 2,
+   "checked": 49,
+   "live": 45,
+   "gone": 3,
+   "unknown": 1
+  },
+  "fz": {
+   "checked": 261,
+   "live": 260,
+   "gone": 1,
    "unknown": 0
   },
   "kp": {
@@ -30,17 +30,17 @@
   }
  },
  "misses": {
-  "og-03-4020241": {
+  "og-03-4015625": {
    "n": 1,
-   "first": "2026-12-30",
-   "last": "2026-12-30",
+   "first": "2026-12-31",
+   "last": "2026-12-31",
    "why": "перевод в /nekretnine/izdavanje-stanova"
   },
-  "og-03-4019959": {
+  "fz-6b05576cecb67e41570b5333": {
    "n": 1,
-   "first": "2026-12-30",
-   "last": "2026-12-30",
-   "why": "перевод в /nekretnine/izdavanje-stanova"
+   "first": "2026-12-31",
+   "last": "2026-12-31",
+   "why": "4zida: «Traženi oglas ne postoji»"
   }
  }
 }
